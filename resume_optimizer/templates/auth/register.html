@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden %}
+{% block title %}注册{% endblock %}
+{% block content %}
+<div class="auth-card card">
+  <h1>注册账号</h1>
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('auth.register') }}" class="stack-form" data-validate="register">
+    {{ csrf_hidden() }}
+    <div class="form-row">
+      <label for="username">用户名 <span class="required">*</span></label>
+      <input id="username" type="text" name="username" value="{{ values.get('username', '') }}" maxlength="20" required>
+      {% if field == 'username' and error %}<div class="field-error">{{ error }}</div>{% endif %}
+      <div class="hint">3~20 位字母、数字、下划线或中文</div>
+    </div>
+    <div class="form-row">
+      <label for="email">邮箱 <span class="required">*</span></label>
+      <input id="email" type="email" name="email" value="{{ values.get('email', '') }}" maxlength="254" required>
+      {% if field == 'email' and error %}<div class="field-error">{{ error }}</div>{% endif %}
+    </div>
+    <div class="form-row">
+      <label for="nickname">昵称（选填）</label>
+      <input id="nickname" type="text" name="nickname" value="{{ values.get('nickname', '') }}" maxlength="30">
+      {% if field == 'nickname' and error %}<div class="field-error">{{ error }}</div>{% endif %}
+    </div>
+    <div class="form-row">
+      <label for="password">密码 <span class="required">*</span></label>
+      <input id="password" type="password" name="password" maxlength="32" required>
+      {% if field == 'password' and error %}<div class="field-error">{{ error }}</div>{% endif %}
+      <div class="hint">8~32 位，需同时包含字母和数字，不能包含空格</div>
+    </div>
+    <div class="form-row">
+      <label for="confirm_password">确认密码 <span class="required">*</span></label>
+      <input id="confirm_password" type="password" name="confirm_password" maxlength="32" required>
+      {% if field == 'confirm_password' and error %}<div class="field-error">{{ error }}</div>{% endif %}
+      <div class="hint" id="password-match-hint"></div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" data-loading-text="注册中…">注册</button>
+  </form>
+  <p class="auth-tip">已有账号？<a href="{{ url_for('auth.login') }}">去登录</a></p>
+</div>
+{% endblock %}

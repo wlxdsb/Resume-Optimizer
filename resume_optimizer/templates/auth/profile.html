@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden %}
+{% block title %}个人中心{% endblock %}
+{% block content %}
+<h1 class="page-title">个人中心</h1>
+{% set v_nickname = values.get('nickname', user['nickname'] or '') %}
+{% set v_email = values.get('email', user['email']) %}
+{% set v_intention = values.get('job_intention', user['job_intention'] or '') %}
+<div class="grid-2">
+  <section class="card">
+    <h2>基本资料</h2>
+    {% if active_action == 'profile' and error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('auth.profile') }}" class="stack-form">
+      {{ csrf_hidden() }}
+      <input type="hidden" name="action" value="profile">
+      <div class="form-row">
+        <label>用户名</label>
+        <input type="text" value="{{ user['username'] }}" disabled>
+      </div>
+      <div class="form-row">
+        <label>角色</label>
+        <input type="text" value="{{ '管理员' if user['role'] == 'admin' else '普通用户' }}" disabled>
+      </div>
+      <div class="form-row">
+        <label for="p-nickname">昵称</label>
+        <input id="p-nickname" type="text" name="nickname" value="{{ v_nickname }}" maxlength="30">
+        {% if active_action == 'profile' and field == 'nickname' %}<div class="field-error">{{ error }}</div>{% endif %}
+      </div>
+      <div class="form-row">
+        <label for="p-email">邮箱 <span class="required">*</span></label>
+        <input id="p-email" type="email" name="email" value="{{ v_email }}" maxlength="254" required>
+        {% if active_action == 'profile' and field == 'email' %}<div class="field-error">{{ error }}</div>{% endif %}
+      </div>
+      <div class="form-row">
+        <label for="p-job">求职意向</label>
+        <input id="p-job" type="text" name="job_intention" value="{{ v_intention }}" maxlength="100">
+        {% if active_action == 'profile' and field == 'job_intention' %}<div class="field-error">{{ error }}</div>{% endif %}
+      </div>
+      <button type="submit" class="btn btn-primary" data-loading-text="保存中…">保存资料</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>修改密码</h2>
+    {% if active_action == 'password' and error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('auth.profile') }}" class="stack-form" data-validate="password">
+      {{ csrf_hidden() }}
+      <input type="hidden" name="action" value="password">
+      <div class="form-row">
+        <label for="old_password">当前密码 <span class="required">*</span></label>
+        <input id="old_password" type="password" name="old_password" maxlength="32" required>
+      </div>
+      <div class="form-row">
+        <label for="new_password">新密码 <span class="required">*</span></label>
+        <input id="new_password" type="password" name="new_password" maxlength="32" required>
+        <div class="hint">8~32 位，需同时包含字母和数字</div>
+      </div>
+      <div class="form-row">
+        <label for="confirm_password">确认新密码 <span class="required">*</span></label>
+        <input id="confirm_password" type="password" name="confirm_password" maxlength="32" required>
+        <div class="hint" id="password-match-hint"></div>
+      </div>
+      <button type="submit" class="btn btn-primary" data-loading-text="提交中…">修改密码</button>
+    </form>
+  </section>
+</div>
+<div class="card meta-card">
+  <p>注册时间：{{ user['created_at'] }}　|　最后登录：{{ user['last_login_at'] or '—' }}</p>
+</div>
+{% endblock %}

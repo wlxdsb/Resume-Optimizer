@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden, status_badge, pagination, empty_state %}
+{% block title %}分析历史{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">分析历史</h1>
+  <a class="btn btn-primary" href="{{ url_for('analysis.analyze') }}">发起分析</a>
+</div>
+
+<form method="get" action="{{ url_for('analysis.history') }}" class="filter-bar filter-wrap">
+  <input type="text" name="q" value="{{ filters.q }}" maxlength="50" placeholder="岗位 / 简历标题">
+  <select name="status">
+    <option value="" {% if not filters.status %}selected{% endif %}>全部状态</option>
+    <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>排队中</option>
+    <option value="processing" {% if filters.status == 'processing' %}selected{% endif %}>分析中</option>
+    <option value="success" {% if filters.status == 'success' %}selected{% endif %}>已完成</option>
+    <option value="failed" {% if filters.status == 'failed' %}selected{% endif %}>失败</option>
+  </select>
+  <input type="number" name="score_min" value="{{ filters.score_min }}" min="0" max="100" placeholder="最低分">
+  <input type="number" name="score_max" value="{{ filters.score_max }}" min="0" max="100" placeholder="最高分">
+  <input type="date" name="date_from" value="{{ filters.date_from }}" aria-label="开始日期">
+  <input type="date" name="date_to" value="{{ filters.date_to }}" aria-label="结束日期">
+  <button type="submit" class="btn">查询</button>
+  <a class="btn btn-link" href="{{ url_for('analysis.history') }}">重置</a>
+</form>
+
+{% if rows %}
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>编号</th><th>简历</th><th>版本</th><th>目标岗位</th><th>评分</th><th>模型</th><th>状态</th><th>时间</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r['id'] }}</td>
+          <td>{{ r['resume_title'] }}</td>
+          <td>v{{ r['version_no'] }}</td>
+          <td>{{ r['target_job'] }}</td>
+          <td>{{ r['score'] if r['score'] is not none else '—' }}</td>
+          <td>{{ r['llm_model'] or '—' }}</td>
+          <td>
+            {{ status_badge(r['status']) }}
+            {% if r['status'] == 'failed' and r['error_msg'] %}<div class="hint" title="{{ r['error_msg'] }}">{{ r['error_msg'][:24] }}</div>{% endif %}
+          </td>
+          <td>{{ r['created_at'] }}</td>
+          <td class="actions-cell">
+            {% if r['status'] == 'success' %}
+            <a href="{{ url_for('analysis.result', analysis_id=r['id']) }}">查看结果</a>
+            {% else %}
+            <a href="{{ url_for('analysis.progress', analysis_id=r['id']) }}">查看进度</a>
+            {% endif %}
+            {% if r['status'] == 'failed' and r['retry_count'] < max_retry %}
+            <form method="post" action="{{ url_for('analysis.retry', analysis_id=r['id']) }}" class="inline-form">
+              {{ csrf_hidden() }}
+              <input type="hidden" name="back" value="{{ request.full_path }}">
+              <button type="submit" class="btn btn-link">重试</button>
+            </form>
+            {% endif %}
+            <form method="post" action="{{ url_for('analysis.delete', analysis_id=r['id']) }}" class="inline-form" data-confirm="确定删除该分析记录？">
+              {{ csrf_hidden() }}
+              <input type="hidden" name="back" value="{{ request.full_path }}">
+              <button type="submit" class="btn btn-link danger-text">删除</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ pagination(page_info) }}
+{% else %}
+{{ empty_state('没有符合条件的分析记录。', '发起分析', url_for('analysis.analyze')) }}
+{% endif %}
+{% endblock %}

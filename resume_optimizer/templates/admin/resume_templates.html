@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden %}
+{% block title %}简历模板管理{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">简历模板管理</h1>
+  <a class="btn" href="{{ url_for('admin.dashboard') }}">返回后台首页</a>
+</div>
+
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+{% for t in templates %}
+{% set is_err = (error_template_id == t['id']) %}
+{% set sv = submitted if (is_err and submitted) else None %}
+<section class="card">
+  <div class="card-head">
+    <h2>{{ t['name'] }}{% if t['is_builtin'] %} <span class="tag">内置</span>{% endif %}</h2>
+    <span class="muted">更新时间：{{ t['updated_at'] }}</span>
+  </div>
+  <form method="post" action="{{ url_for('admin.resume_template_update', template_id=t['id']) }}" class="stack-form" data-validate="style-json">
+    {{ csrf_hidden() }}
+    <div class="form-grid">
+      <div class="form-row">
+        <label>模板名称</label>
+        <input type="text" name="name" value="{{ sv['name'] if sv else t['name'] }}" maxlength="30" {% if t['is_builtin'] %}disabled{% endif %}>
+        {% if t['is_builtin'] %}<div class="hint">内置模板名称不可修改</div>{% endif %}
+      </div>
+      <div class="form-row">
+        <label>描述</label>
+        <input type="text" name="description" value="{{ sv['description'] if sv else (t['description'] or '') }}" maxlength="200">
+      </div>
+      <div class="form-row">
+        <label>状态</label>
+        <select name="status">
+          {% set st = (sv['status'] if sv else t['status'])|string %}
+          <option value="1" {% if st == '1' %}selected{% endif %}>启用</option>
+          <option value="0" {% if st == '0' %}selected{% endif %}>停用</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>排序（-999~999）</label>
+        <input type="number" name="sort_order" value="{{ sv['sort_order'] if sv else t['sort_order'] }}" min="-999" max="999">
+      </div>
+    </div>
+    <div class="form-row">
+      <label>样式配置 JSON（style_config_json）</label>
+      <textarea name="style_config_json" rows="14" class="mono-textarea style-json-input">{{ sv['style_config_json'] if sv else t['style_config_json'] }}</textarea>
+      <div class="hint json-hint"></div>
+    </div>
+    <button type="submit" class="btn btn-primary" data-loading-text="保存中…">保存模板</button>
+  </form>
+</section>
+{% endfor %}
+{% endblock %}

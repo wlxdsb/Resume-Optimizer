@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden, status_badge %}
+{% block title %}{{ resume['title'] }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ resume['title'] }}</h1>
+    <p class="muted">
+      来源：{{ source_label(resume['source_type']) }}
+      {% if resume['source_filename'] %}（原始文件：{{ resume['source_filename'] }}）{% endif %}
+      · 当前版本：{% if versions %}v{{ versions[0]['version_no'] }}{% else %}—{% endif %}
+      · 更新时间：{{ resume['updated_at'] }}
+    </p>
+  </div>
+  <div class="btn-group">
+    <a class="btn" href="{{ url_for('resumes.edit', resume_id=resume['id']) }}">在线编辑</a>
+    <a class="btn btn-primary" href="{{ url_for('analysis.analyze', resume_id=resume['id'], version_id=resume['current_version_id']) }}">发起分析</a>
+    <a class="btn" href="{{ url_for('resumes.compare', resume_id=resume['id']) }}">版本对比</a>
+    <a class="btn" href="{{ url_for('resumes.trend', resume_id=resume['id']) }}">分数趋势</a>
+    <a class="btn" href="{{ url_for('export.preview', resume_id=resume['id']) }}">导出简历</a>
+  </div>
+</div>
+
+<div class="card meta-actions">
+  <form method="post" action="{{ url_for('resumes.rename', resume_id=resume['id']) }}" class="inline-form">
+    {{ csrf_hidden() }}
+    <input type="hidden" name="back" value="{{ request.path }}">
+    <input type="text" name="title" value="{{ resume['title'] }}" maxlength="50" aria-label="简历标题">
+    <button type="submit" class="btn btn-sm">重命名</button>
+  </form>
+  <form method="post" action="{{ url_for('resumes.delete', resume_id=resume['id']) }}" class="inline-form" data-confirm="删除后不可恢复（数据保留在库中），确定删除？">
+    {{ csrf_hidden() }}
+    <button type="submit" class="btn btn-sm btn-danger">删除简历</button>
+  </form>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>当前版本内容</h2></div>
+  {% if current_version %}
+  <pre class="resume-text">{{ current_version['content'] }}</pre>
+  {% else %}
+  <p class="muted">暂无版本内容</p>
+  {% endif %}
+</section>
+
+<section class="card" id="versions">
+  <div class="card-head"><h2>版本历史</h2></div>
+  {% if versions %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>版本</th><th>来源</th><th>变更说明</th><th>字数</th><th>时间</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for v in versions %}
+        <tr>
+          <td>v{{ v['version_no'] }}{% if v['id'] == resume['current_version_id'] %} <span class="tag">当前</span>{% endif %}</td>
+          <td>{{ source_label(v['source']) }}</td>
+          <td>{{ v['change_note'] or '—' }}</td>
+          <td>{{ v['char_count'] }}</td>
+          <td>{{ v['created_at'] }}</td>
+          <td class="actions-cell">
+            <a href="{{ url_for('resumes.version_view', resume_id=resume['id'], version_id=v['id']) }}">查看</a>
+            {% if v['id'] != resume['current_version_id'] %}
+            <form method="post" action="{{ url_for('resumes.restore', resume_id=resume['id'], version_id=v['id']) }}" class="inline-form" data-confirm="确定恢复到版本 v{{ v['version_no'] }}？将生成一个新版本。">
+              {{ csrf_hidden() }}
+              <button type="submit" class="btn btn-link">恢复</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">暂无版本记录</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>最近分析</h2><a href="{{ url_for('analysis.history') }}?q={{ resume['title'] }}">查看更多</a></div>
+  {% if analyses %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>编号</th><th>目标岗位</th><th>评分</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for a in analyses %}
+        <tr>
+          <td>{{ a['id'] }}</td>
+          <td>{{ a['target_job'] }}</td>
+          <td>{{ a['score'] if a['score'] is not none else '—' }}</td>
+          <td>{{ status_badge(a['status']) }}</td>
+          <td>{{ a['created_at'] }}</td>
+          <td>
+            {% if a['status'] == 'success' %}
+            <a href="{{ url_for('analysis.result', analysis_id=a['id']) }}">查看结果</a>
+            {% else %}
+            <a href="{{ url_for('analysis.progress', analysis_id=a['id']) }}">查看进度</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">暂无分析记录，点击上方「发起分析」开始优化。</p>
+  {% endif %}
+</section>
+{% endblock %}

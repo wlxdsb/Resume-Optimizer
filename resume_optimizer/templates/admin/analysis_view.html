@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}查看分析 #{{ analysis['id'] }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">分析记录 #{{ analysis['id'] }}</h1>
+  <a class="btn" href="{{ url_for('admin.contents', tab='analyses') }}">返回内容管理</a>
+</div>
+
+<section class="card meta-card">
+  <div class="meta-grid">
+    <div><span class="muted">所属用户</span><div>{{ analysis['username'] }}</div></div>
+    <div><span class="muted">简历</span><div>{{ analysis['resume_title'] }} · v{{ analysis['version_no'] }}</div></div>
+    <div><span class="muted">目标岗位</span><div>{{ analysis['target_job'] }}</div></div>
+    <div><span class="muted">状态</span><div><span class="badge status-{{ analysis['status'] }}">{{ status_label(analysis['status']) }}</span></div></div>
+    <div><span class="muted">评分</span><div>{{ analysis['score'] if analysis['score'] is not none else '—' }}</div></div>
+    <div><span class="muted">模型</span><div>{{ analysis['llm_model'] or '—' }}</div></div>
+    <div><span class="muted">提交时间</span><div>{{ analysis['created_at'] }}</div></div>
+    <div><span class="muted">完成时间</span><div>{{ analysis['finished_at'] or '—' }}</div></div>
+    <div><span class="muted">重试次数</span><div>{{ analysis['retry_count'] }}</div></div>
+  </div>
+  {% if analysis['jd_text'] %}
+  <details>
+    <summary>岗位描述（JD）</summary>
+    <p class="pre-line">{{ analysis['jd_text'] }}</p>
+  </details>
+  {% endif %}
+  {% if analysis['error_msg'] %}<div class="alert alert-error">失败原因：{{ analysis['error_msg'] }}</div>{% endif %}
+</section>
+
+<section class="card">
+  <details>
+    <summary>简历版本快照（v{{ analysis['version_no'] }}）</summary>
+    <pre class="resume-text">{{ analysis['version_content'] }}</pre>
+  </details>
+</section>
+
+<section class="card">
+  <h2>分析结果</h2>
+  {% if data %}
+  <div class="score-card">
+    <div class="score-big"><div class="score-value">{{ data.get('score', '—') }}</div></div>
+    <div class="score-summary"><h3>总体评价</h3><p>{{ data.get('summary', '') }}</p></div>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>维度</th><th>分数</th><th>评价</th></tr></thead>
+      <tbody>
+        {% for d in data.get('dimensions', []) %}
+        <tr><td>{{ d.get('name') }}</td><td>{{ d.get('score') }}</td><td>{{ d.get('comment') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <h3>优化建议</h3>
+  <ol class="suggestion-list">
+    {% for s in data.get('suggestions', []) %}
+    <li><strong>问题：</strong>{{ s.get('problem') }}<br><strong>建议：</strong>{{ s.get('advice') }}</li>
+    {% endfor %}
+  </ol>
+  <h3>改写示范</h3>
+  {% for rw in data.get('rewrites', []) %}
+  <div class="rewrite-card">
+    <div class="rewrite-grid">
+      <div><div class="muted">原文</div><p>{{ rw.get('original') }}</p></div>
+      <div><div class="muted">改写后</div><p>{{ rw.get('rewritten') }}</p></div>
+    </div>
+  </div>
+  {% endfor %}
+  {% elif analysis['status'] == 'success' %}
+  <p class="muted">结果数据异常（result_json 无法解析）。</p>
+  {% else %}
+  <p class="muted">该任务尚未成功完成，暂无结果。</p>
+  {% endif %}
+</section>
+{% endblock %}

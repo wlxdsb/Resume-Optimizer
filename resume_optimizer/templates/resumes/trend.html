@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state, json_script %}
+{% block title %}分数趋势{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">分数趋势：{{ resume['title'] }}</h1>
+  <a class="btn" href="{{ url_for('resumes.detail', resume_id=resume['id']) }}">返回详情</a>
+</div>
+
+{% if not jobs %}
+{{ empty_state('暂无成功分析记录，去发起分析查看分数走势。', '发起分析', url_for('analysis.analyze', resume_id=resume['id'])) }}
+{% else %}
+<form method="get" action="{{ url_for('resumes.trend', resume_id=resume['id']) }}" class="filter-bar">
+  <label>目标岗位
+    <select name="job" class="auto-submit">
+      {% for j in jobs %}
+      <option value="{{ j }}" {% if j == job %}selected{% endif %}>{{ j }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit" class="btn">切换</button>
+</form>
+<section class="card">
+  <div class="card-head"><h2>{{ job }} · 分数趋势</h2></div>
+  {% if has_data %}
+  <div id="trend-chart" class="chart-box chart-lg"></div>
+  {% else %}
+  <p class="muted">该岗位暂无成功分析数据。</p>
+  {% endif %}
+</section>
+{{ json_script('trend-data', data) }}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if jobs %}
+<script src="{{ url_for('static', filename='vendor/echarts.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endif %}
+{% endblock %}

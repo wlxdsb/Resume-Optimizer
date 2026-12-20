@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden, privacy_notice %}
+{% block title %}新建简历{% endblock %}
+{% block content %}
+<h1 class="page-title">新建简历</h1>
+{{ privacy_notice() }}
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url_for('resumes.new_resume') }}" enctype="multipart/form-data" class="card stack-form" data-validate="resume">
+  {{ csrf_hidden() }}
+  <div class="form-row">
+    <label for="title">简历标题（选填）</label>
+    <input id="title" type="text" name="title" value="{{ title }}" maxlength="50" placeholder="默认使用文件名或「我的简历」">
+    {% if field == 'title' and error %}<div class="field-error">{{ error }}</div>{% endif %}
+  </div>
+
+  <div class="grid-2">
+    <div class="sub-card">
+      <h2>上传简历文件</h2>
+      <div class="upload-box">
+        <input id="resume_file" type="file" name="resume_file" accept=".txt,.docx,.pdf">
+        <div class="hint">支持 txt / docx / pdf，文件大小不超过 {{ max_upload_mb }}MB</div>
+        <div class="hint" id="selected-file-name"></div>
+      </div>
+    </div>
+    <div class="sub-card">
+      <h2>粘贴简历文本</h2>
+      <textarea id="resume_text" name="resume_text" rows="10" maxlength="20000" placeholder="将简历内容粘贴到这里（至少 20 字）">{{ resume_text }}</textarea>
+      <div class="hint char-counter" data-target="#resume_text" data-min="20" data-max="20000">0 字（需 20~20000 字）</div>
+    </div>
+  </div>
+  <div class="hint">提示：同时提供文件与粘贴文本时，以文件为准。</div>
+  {% if field == 'resume_text' and error %}<div class="field-error">{{ error }}</div>{% endif %}
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" data-loading-text="提交中…">创建简历</button>
+    <a class="btn btn-link" href="{{ url_for('resumes.list_resumes') }}">取消</a>
+  </div>
+</form>
+{% endblock %}

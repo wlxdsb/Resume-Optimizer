@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}服务暂时不可用{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="error-code">500</div>
+  <h1>服务暂时不可用</h1>
+  <p>系统开小差了，请稍后重试。</p>
+  <a class="btn btn-primary" href="{{ url_for('main.dashboard') if current_user else url_for('auth.login') }}">返回首页</a>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden %}
+{% block title %}提示词管理{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">提示词管理</h1>
+  <a class="btn" href="{{ url_for('admin.dashboard') }}">返回后台首页</a>
+</div>
+
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+<section class="card">
+  <div class="card-head">
+    <h2>{{ active['name'] if active else '提示词' }} · 当前启用版本{% if active %} v{{ active['version'] }}{% endif %}</h2>
+    {% if active %}<span class="muted">更新时间：{{ active['updated_at'] }} · 编辑者：{{ active['updater_username'] or '系统' }}</span>{% endif %}
+  </div>
+  <form method="post" action="{{ url_for('admin.prompt_save') }}" class="stack-form">
+    {{ csrf_hidden() }}
+    <div class="form-row">
+      <label for="prompt-content">提示词内容（50~8000 字）</label>
+      <textarea id="prompt-content" name="content" rows="20" class="mono-textarea" maxlength="8000">{{ content_override if content_override is not none else (active['content'] if active else '') }}</textarea>
+      <div class="hint">保存后将创建新版本并启用，仅对新任务生效；请保持 score/summary/dimensions/suggestions/rewrites 字段约定与四个固定维度名称。</div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" data-loading-text="保存中…">保存为新版本并启用</button>
+    </div>
+  </form>
+  <form method="post" action="{{ url_for('admin.prompt_restore_default') }}" class="inline-form" data-confirm="确定以内置默认内容创建并启用新版本？">
+    {{ csrf_hidden() }}
+    <button type="submit" class="btn">恢复默认提示词</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>历史版本</h2></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>版本</th><th>状态</th><th>更新时间</th><th>修改人</th><th>字数</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for p in versions %}
+        <tr>
+          <td>v{{ p['version'] }}</td>
+          <td>{% if p['is_active'] == 1 %}<span class="badge status-success">当前启用</span>{% else %}<span class="badge">历史版本</span>{% endif %}</td>
+          <td>{{ p['updated_at'] }}</td>
+          <td>{{ p['updater_username'] or '系统' }}</td>
+          <td>{{ p['content']|length }}</td>
+          <td class="actions-cell">
+            <a href="{{ url_for('admin.prompt_detail', prompt_id=p['id']) }}">查看</a>
+            {% if p['is_active'] != 1 %}
+            <form method="post" action="{{ url_for('admin.prompt_activate', prompt_id=p['id']) }}" class="inline-form" data-confirm="确定将 v{{ p['version'] }} 内容发布为新版本并启用？">
+              {{ csrf_hidden() }}
+              <button type="submit" class="btn btn-link">设为启用</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

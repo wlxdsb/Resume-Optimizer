@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden, json_script %}
+{% block title %}分析结果 #{{ row['id'] }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">分析结果</h1>
+    <p class="muted">
+      简历：<a href="{{ url_for('resumes.detail', resume_id=row['resume_id']) }}">{{ row['resume_title'] }}</a>
+      · v{{ row['version_no'] }}
+      · 目标岗位：{{ row['target_job'] }}
+      · 模型：{{ row['llm_model'] or '—' }}
+      · 时间：{{ row['finished_at'] or row['created_at'] }}
+    </p>
+  </div>
+  <div class="btn-group">
+    <a class="btn btn-primary" href="{{ url_for('analysis.analyze', analysis_id=row['id']) }}">再次分析</a>
+    <a class="btn" href="{{ url_for('analysis.history') }}">返回历史</a>
+  </div>
+</div>
+
+{% if not data %}
+<div class="card"><div class="alert alert-error">结果数据异常，请重新分析。</div>
+  <a class="btn btn-primary" href="{{ url_for('analysis.analyze', analysis_id=row['id']) }}">重新分析</a>
+</div>
+{% else %}
+<section class="card score-card">
+  <div class="score-big">
+    <div class="score-value">{{ data.score }}</div>
+    <div class="grade-badge">{{ grade }}</div>
+  </div>
+  <div class="score-summary">
+    <h2>总体评价</h2>
+    <p>{{ data.summary }}</p>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>四维评分</h2></div>
+    <div id="result-radar" class="chart-box"></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>分项评价</h2></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>维度</th><th>分数</th><th>评价</th></tr></thead>
+        <tbody>
+          {% for d in data.dimensions %}
+          <tr>
+            <td>{{ d.name }}</td>
+            <td><strong>{{ d.score }}</strong></td>
+            <td>{{ d.comment }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>优化建议</h2></div>
+  <ol class="suggestion-list">
+    {% for s in data.suggestions %}
+    <li class="suggestion-item">
+      <label class="ref-check"><input type="checkbox" class="js-ref-check"> 已参考</label>
+      <div class="suggestion-problem"><strong>问题：</strong>{{ s.problem }}</div>
+      <div class="suggestion-advice"><strong>建议：</strong>{{ s.advice }}</div>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>经历改写示范</h2></div>
+  <form method="post" action="{{ url_for('analysis.adopt', analysis_id=row['id']) }}" id="adopt-form" data-confirm="确认根据所选改写生成新版本？">
+    {{ csrf_hidden() }}
+    {% for rw in data.rewrites %}
+    <div class="rewrite-card">
+      <label class="rewrite-check-label">
+        <input type="checkbox" name="rewrite_indices" value="{{ loop.index0 }}" class="rewrite-check">
+        选择第 {{ loop.index }} 条改写
+      </label>
+      <div class="rewrite-grid">
+        <div>
+          <div class="muted">原文</div>
+          <p class="rewrite-original">{{ rw.original }}</p>
+        </div>
+        <div>
+          <div class="muted">改写后</div>
+          <p class="rewrite-rewritten">{{ rw.rewritten }}</p>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" id="adopt-submit" data-loading-text="生成中…">采纳并生成新版本</button>
+      <span class="hint">将基于被分析版本原文精确替换所选项，生成新的简历版本。</span>
+    </div>
+  </form>
+</section>
+{{ json_script('result-chart-data', chart_data) }}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/echarts.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

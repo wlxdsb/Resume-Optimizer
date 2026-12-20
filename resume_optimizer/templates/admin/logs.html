@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pagination, empty_state %}
+{% block title %}操作日志{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">操作日志</h1>
+  <a class="btn" href="{{ url_for('admin.dashboard') }}">返回后台首页</a>
+</div>
+
+<form method="get" action="{{ url_for('admin.logs') }}" class="filter-bar filter-wrap">
+  <input type="text" name="username" value="{{ username }}" maxlength="50" placeholder="用户名">
+  <select name="action">
+    <option value="" {% if not action %}selected{% endif %}>全部动作</option>
+    {% for a in actions %}
+    <option value="{{ a }}" {% if a == action %}selected{% endif %}>{{ action_labels.get(a, a) }}（{{ a }}）</option>
+    {% endfor %}
+  </select>
+  <input type="date" name="date_from" value="{{ date_from }}" aria-label="开始日期">
+  <input type="date" name="date_to" value="{{ date_to }}" aria-label="结束日期">
+  <button type="submit" class="btn">查询</button>
+  <a class="btn btn-link" href="{{ url_for('admin.logs') }}">重置</a>
+</form>
+
+{% if rows %}
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>时间</th><th>用户名</th><th>角色</th><th>动作</th><th>目标</th><th>摘要</th><th>IP</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r['created_at'] }}</td>
+          <td>{{ r['username'] or '—' }}</td>
+          <td>{{ r['role'] or '—' }}</td>
+          <td>{{ action_label(r['action']) }}<div class="hint">{{ r['action'] }}</div></td>
+          <td>{% if r['target_type'] %}{{ r['target_type'] }}{% if r['target_id'] %}#{{ r['target_id'] }}{% endif %}{% else %}—{% endif %}</td>
+          <td>{{ r['detail'] or '—' }}</td>
+          <td>{{ r['ip'] or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ pagination(page_info) }}
+{% else %}
+{{ empty_state('没有符合条件的操作日志。') }}
+{% endif %}
+{% endblock %}

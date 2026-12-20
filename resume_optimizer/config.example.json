@@ -1,0 +1,24 @@
+{
+  "llm": {
+    "base_url": "https://api.deepseek.com",
+    "api_key": "",
+    "model": "deepseek-chat",
+    "temperature": 0.4,
+    "timeout": 120,
+    "task_timeout": 180,
+    "max_resume_chars": 8000
+  },
+  "task": {
+    "max_workers": 3,
+    "max_retry": 3
+  },
+  "limit": {
+    "max_upload_mb": 5,
+    "max_concurrent_per_user": 3
+  },
+  "seed": {
+    "demo_resume": false,
+    "admin_username": "admin",
+    "admin_password": "Admin@123456"
+  }
+}

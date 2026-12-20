@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden %}
+{% block title %}版本 v{{ version['version_no'] }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ resume['title'] }} · v{{ version['version_no'] }}</h1>
+    <p class="muted">
+      来源：{{ source_label(version['source']) }}
+      {% if version['change_note'] %} · {{ version['change_note'] }}{% endif %}
+      · 创建时间：{{ version['created_at'] }}
+      {% if version['id'] == resume['current_version_id'] %} · <span class="tag">当前版本</span>{% endif %}
+    </p>
+  </div>
+  <div class="btn-group">
+    <a class="btn" href="{{ url_for('resumes.detail', resume_id=resume['id']) }}">返回详情</a>
+    <a class="btn btn-primary" href="{{ url_for('analysis.analyze', resume_id=resume['id'], version_id=version['id']) }}">基于此版本再次分析</a>
+  </div>
+</div>
+
+{% if source_analysis_id %}
+<p class="muted">来源分析：<a href="{{ url_for('analysis.result', analysis_id=source_analysis_id) }}">查看分析 #{{ source_analysis_id }}</a></p>
+{% endif %}
+
+{% if version['id'] != resume['current_version_id'] %}
+<form method="post" action="{{ url_for('resumes.restore', resume_id=resume['id'], version_id=version['id']) }}" class="inline-form" data-confirm="确定恢复此版本？将生成一个新版本。">
+  {{ csrf_hidden() }}
+  <button type="submit" class="btn">恢复此版本</button>
+</form>
+{% endif %}
+
+<section class="card">
+  <pre class="resume-text">{{ version['content'] }}</pre>
+</section>
+{% endblock %}

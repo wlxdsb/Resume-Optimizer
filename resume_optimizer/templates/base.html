@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}智能简历优化{% endblock %} - 智能简历优化</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('main.dashboard') if current_user else url_for('auth.login') }}">智能简历优化</a>
+      {% if current_user %}
+      <nav class="nav">
+        <a href="{{ url_for('main.dashboard') }}">工作台</a>
+        <a href="{{ url_for('resumes.list_resumes') }}">我的简历</a>
+        <a href="{{ url_for('analysis.analyze') }}">发起分析</a>
+        <a href="{{ url_for('analysis.history') }}">分析历史</a>
+        <a href="{{ url_for('resumes.jobs') }}">我的岗位</a>
+        <a href="{{ url_for('auth.profile') }}">个人中心</a>
+        {% if current_user['role'] == 'admin' %}
+        <a href="{{ url_for('admin.dashboard') }}">管理后台</a>
+        {% endif %}
+      </nav>
+      <div class="user-menu">
+        <span class="user-name">{{ display_name }}</span>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-link">退出</button>
+        </form>
+      </div>
+      {% else %}
+      <div class="user-menu">
+        <a class="btn btn-link" href="{{ url_for('auth.login') }}">登录</a>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">注册</a>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-area no-print">
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}" role="alert">
+      <span class="flash-text">{{ message }}</span>
+      <button type="button" class="flash-close" aria-label="关闭">×</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer no-print">
+    <div class="footer-inner">智能简历优化辅助系统 · 数据仅保存在本机</div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/forms.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}用户详情{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">用户详情：{{ user['username'] }}</h1>
+  <a class="btn" href="{{ url_for('admin.users') }}">返回用户列表</a>
+</div>
+
+<section class="card">
+  <h2>资料摘要</h2>
+  <div class="table-wrap">
+    <table class="table kv-table">
+      <tbody>
+        <tr><th>ID</th><td>{{ user['id'] }}</td><th>用户名</th><td>{{ user['username'] }}</td></tr>
+        <tr><th>昵称</th><td>{{ user['nickname'] or '—' }}</td><th>邮箱</th><td>{{ user['email'] }}</td></tr>
+        <tr><th>角色</th><td>{{ '管理员' if user['role'] == 'admin' else '普通用户' }}</td><th>状态</th><td>{{ '正常' if user['status'] == 1 else '禁用' }}</td></tr>
+        <tr><th>求职意向</th><td>{{ user['job_intention'] or '—' }}</td><th>注册时间</th><td>{{ user['created_at'] }}</td></tr>
+        <tr><th>最后登录</th><td colspan="3">{{ user['last_login_at'] or '—' }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>最近简历</h2>
+  {% if resumes %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>ID</th><th>标题</th><th>来源</th><th>当前版本</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for r in resumes %}
+        <tr>
+          <td>{{ r['id'] }}</td>
+          <td>{{ r['title'] }}</td>
+          <td>{{ source_label(r['source_type']) }}</td>
+          <td>{% if r['current_version_no'] %}v{{ r['current_version_no'] }}{% else %}—{% endif %}</td>
+          <td>{% if r['is_deleted'] %}已删除{% else %}正常{% endif %}</td>
+          <td>{{ r['created_at'] }}</td>
+          <td>{% if not r['is_deleted'] %}<a href="{{ url_for('admin.content_resume', resume_id=r['id']) }}">查看</a>{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">暂无简历</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>最近分析</h2>
+  {% if analyses %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>ID</th><th>简历</th><th>目标岗位</th><th>状态</th><th>评分</th><th>时间</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for a in analyses %}
+        <tr>
+          <td>{{ a['id'] }}</td>
+          <td>{{ a['resume_title'] }}</td>
+          <td>{{ a['target_job'] }}</td>
+          <td><span class="badge status-{{ a['status'] }}">{{ status_label(a['status']) }}</span></td>
+          <td>{{ a['score'] if a['score'] is not none else '—' }}</td>
+          <td>{{ a['created_at'] }}</td>
+          <td><a href="{{ url_for('admin.content_analysis', analysis_id=a['id']) }}">查看</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="muted">暂无分析记录</p>{% endif %}
+</section>
+{% endblock %}

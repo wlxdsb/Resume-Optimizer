@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden, pagination, empty_state %}
+{% block title %}岗位模板管理{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">岗位模板管理</h1>
+  <a class="btn" href="{{ url_for('admin.dashboard') }}">返回后台首页</a>
+</div>
+
+<section class="card">
+  <h2>新增全局岗位模板</h2>
+  <form method="post" action="{{ url_for('admin.job_template_create') }}" class="stack-form">
+    {{ csrf_hidden() }}
+    <div class="form-grid">
+      <div class="form-row">
+        <label for="new-title">岗位名称 <span class="required">*</span></label>
+        <input id="new-title" type="text" name="title" maxlength="100" required>
+      </div>
+      <div class="form-row">
+        <label for="new-category">类别</label>
+        <input id="new-category" type="text" name="category" maxlength="20">
+      </div>
+      <div class="form-row">
+        <label for="new-sort">排序（-999~999）</label>
+        <input id="new-sort" type="number" name="sort_order" value="10" min="-999" max="999">
+      </div>
+      <div class="form-row">
+        <label for="new-status">状态</label>
+        <select id="new-status" name="status">
+          <option value="1" selected>启用</option>
+          <option value="0">停用</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label for="new-jd">岗位描述 JD（≤5000 字）</label>
+      <textarea id="new-jd" name="jd_text" rows="4" maxlength="5000"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary" data-loading-text="保存中…">新增模板</button>
+  </form>
+</section>
+
+<form method="get" action="{{ url_for('admin.job_templates') }}" class="filter-bar">
+  <input type="text" name="q" value="{{ q }}" maxlength="50" placeholder="岗位名称">
+  <button type="submit" class="btn">查询</button>
+  {% if q %}<a class="btn btn-link" href="{{ url_for('admin.job_templates') }}">重置</a>{% endif %}
+</form>
+
+{% if rows %}
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>ID</th><th>岗位名称</th><th>类别</th><th>归属</th><th>状态</th><th>排序</th><th>引用数</th><th>JD 摘要</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for j in rows %}
+        <tr>
+          <td>{{ j['id'] }}</td>
+          <td>{{ j['title'] }}{% if j['is_builtin'] %} <span class="tag">内置</span>{% endif %}</td>
+          <td>{{ j['category'] or '—' }}</td>
+          <td>{% if j['owner_user_id'] is none %}全局模板{% else %}用户 {{ j['owner_username'] or j['owner_user_id'] }}{% endif %}</td>
+          <td>{% if j['status'] == 1 %}<span class="badge status-success">启用</span>{% else %}<span class="badge status-failed">停用</span>{% endif %}</td>
+          <td>{{ j['sort_order'] }}</td>
+          <td>{{ j['ref_count'] }}</td>
+          <td class="jd-summary">{{ (j['jd_text'] or '—')[:60] }}{% if (j['jd_text'] or '')|length > 60 %}…{% endif %}</td>
+          <td class="actions-cell">
+            {% if j['owner_user_id'] is none %}
+            <details class="inline-details">
+              <summary class="btn btn-sm">编辑</summary>
+              <form method="post" action="{{ url_for('admin.job_template_update', template_id=j['id']) }}" class="stack-form edit-job-form">
+                {{ csrf_hidden() }}
+                <div class="form-row"><label>岗位名称</label><input type="text" name="title" value="{{ j['title'] }}" maxlength="100" required></div>
+                <div class="form-row"><label>类别</label><input type="text" name="category" value="{{ j['category'] or '' }}" maxlength="20"></div>
+                <div class="form-row"><label>排序</label><input type="number" name="sort_order" value="{{ j['sort_order'] }}" min="-999" max="999"></div>
+                <div class="form-row"><label>状态</label>
+                  <select name="status">
+                    <option value="1" {% if j['status'] == 1 %}selected{% endif %}>启用</option>
+                    <option value="0" {% if j['status'] == 0 %}selected{% endif %}>停用</option>
+                  </select>
+                </div>
+                <div class="form-row"><label>岗位描述 JD</label><textarea name="jd_text" rows="6" maxlength="5000">{{ j['jd_text'] or '' }}</textarea></div>
+                <button type="submit" class="btn btn-primary btn-sm">保存</button>
+              </form>
+            </details>
+            {% endif %}
+            {% if not j['is_builtin'] and j['owner_user_id'] is none %}
+            <form method="post" action="{{ url_for('admin.job_template_delete', template_id=j['id']) }}" class="inline-form" data-confirm="确定删除岗位模板「{{ j['title'] }}」？">
+              {{ csrf_hidden() }}
+              <button type="submit" class="btn btn-link danger-text">删除</button>
+            </form>
+            {% elif j['is_builtin'] %}
+            <span class="muted">内置模板不可删除</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ pagination(page_info) }}
+{% else %}
+{{ empty_state('没有符合条件的岗位模板。') }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}查看简历 #{{ resume['id'] }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">简历：{{ resume['title'] }}</h1>
+  <a class="btn" href="{{ url_for('admin.contents', tab='resumes') }}">返回内容管理</a>
+</div>
+
+<section class="card meta-card">
+  <p class="muted">
+    ID：{{ resume['id'] }} · 所属用户：{{ resume['username'] }}（#{{ resume['owner_id'] }}）
+    · 来源：{{ source_label(resume['source_type']) }}
+    {% if resume['source_filename'] %} · 原始文件：{{ resume['source_filename'] }}{% endif %}
+    · 创建时间：{{ resume['created_at'] }} · 更新时间：{{ resume['updated_at'] }}
+  </p>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>当前版本{% if version %} v{{ version['version_no'] }}{% endif %}</h2></div>
+  {% if version %}
+  <pre class="resume-text">{{ version['content'] }}</pre>
+  {% else %}<p class="muted">暂无版本</p>{% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>版本列表</h2></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>版本</th><th>来源</th><th>变更说明</th><th>字数</th><th>创建时间</th></tr></thead>
+      <tbody>
+        {% for v in versions %}
+        <tr>
+          <td>v{{ v['version_no'] }}{% if v['id'] == resume['current_version_id'] %} <span class="tag">当前</span>{% endif %}</td>
+          <td>{{ source_label(v['source']) }}</td>
+          <td>{{ v['change_note'] or '—' }}</td>
+          <td>{{ v['char_count'] }}</td>
+          <td>{{ v['created_at'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

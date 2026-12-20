@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden %}
+{% block title %}登录{% endblock %}
+{% block content %}
+<div class="auth-card card">
+  <h1>登录</h1>
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('auth.login') }}" class="stack-form">
+    {{ csrf_hidden() }}
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+    <div class="form-row">
+      <label for="account">用户名或邮箱</label>
+      <input id="account" type="text" name="account" value="{{ account }}" maxlength="100" required autofocus>
+    </div>
+    <div class="form-row">
+      <label for="password">密码</label>
+      <input id="password" type="password" name="password" maxlength="64" required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" data-loading-text="登录中…">登录</button>
+  </form>
+  <p class="auth-tip">还没有账号？<a href="{{ url_for('auth.register') }}">立即注册</a></p>
+</div>
+{% endblock %}

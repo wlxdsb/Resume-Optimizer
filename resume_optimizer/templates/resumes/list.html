@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pagination, empty_state %}
+{% block title %}我的简历{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">我的简历</h1>
+  <a class="btn btn-primary" href="{{ url_for('resumes.new_resume') }}">新建简历</a>
+</div>
+
+<form method="get" action="{{ url_for('resumes.list_resumes') }}" class="filter-bar">
+  <input type="text" name="q" value="{{ q }}" maxlength="50" placeholder="按标题搜索简历">
+  <select name="sort">
+    <option value="updated_desc" {% if sort == 'updated_desc' %}selected{% endif %}>更新时间 ↓</option>
+    <option value="updated_asc" {% if sort == 'updated_asc' %}selected{% endif %}>更新时间 ↑</option>
+    <option value="score_desc" {% if sort == 'score_desc' %}selected{% endif %}>最高分 ↓</option>
+  </select>
+  <button type="submit" class="btn">搜索</button>
+  {% if q %}<a class="btn btn-link" href="{{ url_for('resumes.list_resumes') }}">重置</a>{% endif %}
+</form>
+
+{% if rows %}
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>标题</th><th>来源</th><th>当前版本</th><th>分析次数</th><th>最高分</th><th>更新时间</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a href="{{ url_for('resumes.detail', resume_id=r['id']) }}">{{ r['title'] }}</a></td>
+          <td>{{ source_label(r['source_type']) }}</td>
+          <td>{% if r['current_version_no'] %}v{{ r['current_version_no'] }}{% else %}—{% endif %}</td>
+          <td>{{ r['analysis_count'] }}</td>
+          <td>{{ r['best_score'] if r['best_score'] is not none else '—' }}</td>
+          <td>{{ r['updated_at'] }}</td>
+          <td><a href="{{ url_for('resumes.detail', resume_id=r['id']) }}">查看</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{ pagination(page_info) }}
+{% else %}
+{{ empty_state('还没有简历，上传文件或粘贴文本创建第一份简历。', '新建简历', url_for('resumes.new_resume')) }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden %}
+{% block title %}分析进度{% endblock %}
+{% block content %}
+<div class="card narrow-card" id="progress-root"
+     data-id="{{ row['id'] }}"
+     data-status="{{ row['status'] }}"
+     data-elapsed="{{ elapsed }}"
+     data-can-retry="{{ 'true' if can_retry else 'false' }}"
+     data-error-msg="{{ row['error_msg'] or '' }}"
+     data-redirect-url="{{ redirect_url or '' }}">
+  <h1>简历分析</h1>
+  <div class="meta-grid">
+    <div><span class="muted">简历</span><div>{{ row['resume_title'] }}</div></div>
+    <div><span class="muted">目标岗位</span><div>{{ row['target_job'] }}</div></div>
+    <div><span class="muted">提交时间</span><div>{{ row['created_at'] }}</div></div>
+  </div>
+
+  <div class="progress-status">
+    <div class="status-icon" id="progress-icon">⏳</div>
+    <div class="status-text" id="progress-status-text">
+      {% if row['status'] == 'pending' %}排队等待中…{% elif row['status'] == 'processing' %}AI 正在分析简历…{% elif row['status'] == 'success' %}分析完成，正在跳转…{% else %}分析失败{% endif %}
+    </div>
+    <div class="muted">已耗时 <span id="progress-elapsed">{{ elapsed }}</span> 秒</div>
+  </div>
+
+  {% if row['status'] not in ('success', 'failed') %}
+  <div class="progress-bar"><div class="progress-bar-inner"></div></div>
+  <p class="hint">分析通常在 10~30 秒内完成，关闭或刷新页面不影响任务执行。</p>
+  {% endif %}
+
+  <div id="progress-error" class="alert alert-error" {% if row['status'] != 'failed' %}hidden{% endif %}>
+    <div id="progress-error-msg">{{ row['error_msg'] or '分析失败，请重试' }}</div>
+  </div>
+
+  <div id="progress-retry-wrap" {% if not (row['status'] == 'failed' and can_retry) %}hidden{% endif %}>
+    <form method="post" action="{{ url_for('analysis.retry', analysis_id=row['id']) }}" class="inline-form">
+      {{ csrf_hidden() }}
+      <input type="hidden" name="back" value="{{ request.path }}">
+      <button type="submit" class="btn btn-primary" data-loading-text="提交中…">重新分析</button>
+    </form>
+  </div>
+
+  <p class="hint"><a href="{{ url_for('analysis.history') }}">返回分析历史</a></p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/progress.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden %}
+{% block title %}编辑简历{% endblock %}
+{% block content %}
+<h1 class="page-title">编辑简历：{{ resume['title'] }}</h1>
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url_for('resumes.edit', resume_id=resume['id']) }}" class="card stack-form" data-validate="resume-edit">
+  {{ csrf_hidden() }}
+  <div class="form-row">
+    <label for="content">简历内容（保存后生成新版本，原版本保留）</label>
+    <textarea id="content" name="content" class="mono-textarea" data-autosize rows="18" maxlength="20000">{{ content }}</textarea>
+    <div class="hint char-counter" data-target="#content" data-min="20" data-max="20000">0 字（需 20~20000 字）</div>
+    {% if field == 'content' and error %}<div class="field-error">{{ error }}</div>{% endif %}
+  </div>
+  <div class="form-row">
+    <label for="change_note">变更说明（选填，最多 100 字）</label>
+    <input id="change_note" type="text" name="change_note" value="{{ change_note }}" maxlength="100" placeholder="手动编辑">
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" data-loading-text="保存中…">保存为新版本</button>
+    <a class="btn btn-link" href="{{ url_for('resumes.detail', resume_id=resume['id']) }}">取消</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden %}
+{% block title %}确认重复分析{% endblock %}
+{% block content %}
+<div class="card narrow-card">
+  <h1>检测到近期已有相同分析</h1>
+  <p>
+    目标岗位：<strong>{{ existing.target_job }}</strong>（状态：{{ status_label(existing.status) }}，提交于 {{ existing.created_at }}）。
+  </p>
+  <p class="muted">相同简历版本、岗位与 JD 在近 10 分钟内已有分析记录，是否仍然提交新的分析？</p>
+  <form method="post" action="{{ url_for('analysis.analyze') }}" class="form-actions">
+    {{ csrf_hidden() }}
+    <input type="hidden" name="resume_id" value="{{ hidden.resume_id }}">
+    <input type="hidden" name="version_id" value="{{ hidden.version_id }}">
+    <input type="hidden" name="target_job" value="{{ hidden.target_job }}">
+    <input type="hidden" name="jd_text" value="{{ hidden.jd_text }}">
+    <input type="hidden" name="job_template_id" value="{{ hidden.job_template_id }}">
+    <input type="hidden" name="template_scope" value="{{ hidden.template_scope }}">
+    <input type="hidden" name="confirm_duplicate" value="1">
+    <button type="submit" class="btn btn-primary" data-loading-text="提交中…">仍然提交</button>
+    <a class="btn btn-link" href="{{ url_for('analysis.analyze', resume_id=hidden.resume_id, version_id=hidden.version_id) }}">取消返回</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{# 公共宏 #}
+{% macro csrf_hidden() -%}
+<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro form_error(errors, field) -%}
+{% if errors is mapping and errors.get(field) %}<div class="field-error">{{ errors.get(field) }}</div>
+{% elif errors and field is not defined %}<div class="field-error">{{ errors }}</div>{% endif %}
+{%- endmacro %}
+
+{% macro render_field(name, label, value='', error=None, required=False, type='text') -%}
+<div class="form-row">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="required">*</span>{% endif %}</label>
+  <input id="f-{{ name }}" type="{{ type }}" name="{{ name }}" value="{{ value or '' }}" {% if required %}required{% endif %}>
+  {% if error %}<div class="field-error">{{ error }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+<span class="badge status-{{ status }}">{{ status_label(status) }}</span>
+{%- endmacro %}
+
+{% macro pagination(page_info) -%}
+{% if page_info and page_info.pages > 1 %}
+<nav class="pagination" aria-label="分页">
+  {% set base_args = request.args.to_dict() %}
+  {% if page_info.has_prev %}
+    {% set _ = base_args.update({'page': page_info.prev_num}) %}
+    <a class="page-link" href="{{ url_for(request.endpoint, **base_args) }}">上一页</a>
+  {% endif %}
+  {% for p in page_info.window %}
+    {% set _ = base_args.update({'page': p}) %}
+    {% if p == page_info.page %}
+      <span class="page-link current">{{ p }}</span>
+    {% else %}
+      <a class="page-link" href="{{ url_for(request.endpoint, **base_args) }}">{{ p }}</a>
+    {% endif %}
+  {% endfor %}
+  {% if page_info.has_next %}
+    {% set _ = base_args.update({'page': page_info.next_num}) %}
+    <a class="page-link" href="{{ url_for(request.endpoint, **base_args) }}">下一页</a>
+  {% endif %}
+  <span class="page-info">共 {{ page_info.total }} 条</span>
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro empty_state(text, link_text=None, link_url=None) -%}
+<div class="empty-state">
+  <p>{{ text }}</p>
+  {% if link_text and link_url %}<a class="btn btn-primary" href="{{ link_url }}">{{ link_text }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro json_script(id, data) -%}
+<script type="application/json" id="{{ id }}">{{ data|tojson }}</script>
+{%- endmacro %}
+
+{% macro privacy_notice() -%}
+<div class="privacy-notice">
+  简历包含个人信息，请勿填写身份证号等敏感信息；发起分析时，简历内容（超长会按配置截断）将发送至系统所配置的大模型服务商；系统仅在本机保存您的数据。
+</div>
+{%- endmacro %}

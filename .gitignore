@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environment
+.venv/
+venv/
+
+# Runtime data / secrets
+resume_optimizer/resume.db
+resume_optimizer/resume.db-*
+resume_optimizer/secret.key
+resume_optimizer/config.json
+resume_optimizer/logs/
+resume_optimizer/uploads/
+.env
+*.env
+
+# IDE / temp
+.screenshots/.tmp/
+.idea/
+*.swp
+*.tmp

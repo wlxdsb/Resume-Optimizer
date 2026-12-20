@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden %}
+{% block title %}模型配置{% endblock %}
+
+{% macro field_row(name, label, key, timing, typ='text', step=None) %}
+{% set val = form_values.get(name, '') if form_values else (effective[key].raw_value if not effective[key].is_secret else '') %}
+<div class="form-row">
+  <label for="m-{{ name }}">{{ label }}</label>
+  <input id="m-{{ name }}" type="{{ typ }}" name="{{ name }}" value="{{ val }}"
+    {% if typ == 'number' %}step="{{ step or 'any' }}"{% endif %}
+    {% if name == 'api_key' %}placeholder="{{ effective[key].value }}（留空表示不覆盖）" autocomplete="off"{% endif %}>
+  {% if errors.get(name) %}<div class="field-error">{{ errors.get(name) }}</div>{% endif %}
+  <div class="hint">
+    键：<code>{{ key }}</code> · 当前生效值：{{ effective[key].value if effective[key].value != '' else '未配置' }}
+    · 来源：{{ effective[key].source }} · 生效时机：{{ timing }}
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">模型与系统配置</h1>
+  <a class="btn" href="{{ url_for('admin.dashboard') }}">返回后台首页</a>
+</div>
+
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+<form method="post" action="{{ url_for('admin.model') }}" class="stack-form">
+  {{ csrf_hidden() }}
+  <section class="card">
+    <h2>模型</h2>
+    {{ field_row('base_url', '接口地址 base_url', 'llm.base_url', '下一个任务') }}
+    {{ field_row('model', '模型名称 model', 'llm.model', '下一个任务') }}
+    {{ field_row('api_key', 'API Key（敏感，加密存储）', 'llm.api_key', '下一个任务') }}
+    {{ field_row('temperature', 'temperature（0.0~1.0）', 'llm.temperature', '下一个任务', typ='number', step='0.1') }}
+    {{ field_row('timeout', '单次请求超时 timeout（秒，10~600）', 'llm.timeout', '下一个任务', typ='number', step='1') }}
+    {{ field_row('task_timeout', '任务总时限 task_timeout（秒，30~1800）', 'llm.task_timeout', '新任务与巡检判定', typ='number', step='1') }}
+    {{ field_row('max_resume_chars', '简历送模型最大字数（1000~30000）', 'llm.max_resume_chars', '下一个任务', typ='number', step='1') }}
+  </section>
+
+  <section class="card">
+    <h2>任务</h2>
+    {{ field_row('max_workers', '线程池大小 max_workers（1~10）', 'task.max_workers', '重启生效', typ='number', step='1') }}
+    {{ field_row('max_retry', '失败最大重试次数 max_retry（0~10）', 'task.max_retry', '下一次手动重试校验', typ='number', step='1') }}
+  </section>
+
+  <section class="card">
+    <h2>限制</h2>
+    {{ field_row('max_upload_mb', '上传大小上限 max_upload_mb（MB，1~50）', 'limit.max_upload_mb', '重启生效', typ='number', step='1') }}
+    {{ field_row('max_concurrent_per_user', '每用户并发分析上限（1~10）', 'limit.max_concurrent_per_user', '下一次提交/重试', typ='number', step='1') }}
+  </section>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" data-loading-text="保存中…">保存配置</button>
+  </div>
+</form>
+
+<form method="post" action="{{ url_for('admin.model_test') }}" class="inline-form">
+  {{ csrf_hidden() }}
+  <button type="submit" class="btn" data-loading-text="测试中…">测试连接</button>
+  <span class="hint">使用当前已生效的模型配置发送一次最小请求，仅返回连接/鉴权结果，不展示也不记录 API Key。</span>
+</form>
+{% endblock %}

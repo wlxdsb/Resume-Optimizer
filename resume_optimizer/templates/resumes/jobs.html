@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden %}
+{% block title %}我的岗位{% endblock %}
+{% block content %}
+<h1 class="page-title">我的岗位</h1>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>新增我的岗位</h2>
+    <form method="post" action="{{ url_for('resumes.jobs_create') }}" class="stack-form">
+      {{ csrf_hidden() }}
+      <div class="form-row">
+        <label for="new-title">岗位名称 <span class="required">*</span></label>
+        <input id="new-title" type="text" name="title" maxlength="100" required>
+      </div>
+      <div class="form-row">
+        <label for="new-jd">岗位描述（JD，选填，最多 5000 字）</label>
+        <textarea id="new-jd" name="jd_text" rows="5" maxlength="5000"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" data-loading-text="保存中…">保存岗位</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>我的岗位列表</h2>
+    {% if mine %}
+    {% for job in mine %}
+    <div class="job-item">
+      <div class="job-head">
+        <strong>{{ job['title'] }}</strong>
+        <span class="muted">{{ job['updated_at'] }}</span>
+      </div>
+      <p class="job-jd">{{ job['jd_text'] or '（未填写 JD）' }}</p>
+      <div class="btn-group">
+        <details class="inline-details">
+          <summary class="btn btn-sm">编辑</summary>
+          <form method="post" action="{{ url_for('resumes.jobs_update', job_id=job['id']) }}" class="stack-form edit-job-form">
+            {{ csrf_hidden() }}
+            <div class="form-row">
+              <label>岗位名称</label>
+              <input type="text" name="title" value="{{ job['title'] }}" maxlength="100" required>
+            </div>
+            <div class="form-row">
+              <label>岗位描述</label>
+              <textarea name="jd_text" rows="4" maxlength="5000">{{ job['jd_text'] or '' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">保存修改</button>
+          </form>
+        </details>
+        <form method="post" action="{{ url_for('resumes.jobs_delete', job_id=job['id']) }}" class="inline-form" data-confirm="确定删除岗位「{{ job['title'] }}」？">
+          {{ csrf_hidden() }}
+          <button type="submit" class="btn btn-sm btn-danger">删除</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="muted">还没有自定义岗位，可在左侧新增，或在发起分析时直接填写。</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>内置岗位参考（只读）</h2></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>岗位名称</th><th>类别</th><th>岗位描述</th></tr></thead>
+      <tbody>
+        {% for j in builtin %}
+        <tr>
+          <td>{{ j['title'] }}</td>
+          <td>{{ j['category'] or '—' }}</td>
+          <td>
+            <details>
+              <summary>查看 JD</summary>
+              <p class="pre-line">{{ j['jd_text'] }}</p>
+            </details>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

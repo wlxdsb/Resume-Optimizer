@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_hidden, privacy_notice %}
+{% block title %}发起分析{% endblock %}
+{% block content %}
+<h1 class="page-title">发起分析</h1>
+{{ privacy_notice() }}
+
+{% if not has_resumes %}
+<div class="card">
+  <div class="empty-state">
+    <p>还没有可分析的简历，请先新建简历。</p>
+    <a class="btn btn-primary" href="{{ url_for('resumes.new_resume') }}">新建简历</a>
+  </div>
+</div>
+{% else %}
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+<form method="post" action="{{ url_for('analysis.analyze') }}" class="card stack-form" data-validate="analyze">
+  {{ csrf_hidden() }}
+  <div class="grid-2">
+    <div class="form-row">
+      <label for="resume-select">选择简历 <span class="required">*</span></label>
+      <select id="resume-select" name="resume_id" data-filter-parent>
+        {% for item in resume_options %}
+        <option value="{{ item.resume['id'] }}" {% if item.resume['id'] == selected_resume_id %}selected{% endif %}>{{ item.resume['title'] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-row">
+      <label for="version-select">选择版本 <span class="required">*</span></label>
+      <select id="version-select" name="version_id" data-filter-child>
+        {% for item in resume_options %}
+          {% for v in item.versions %}
+          <option value="{{ v['id'] }}" data-resume-id="{{ item.resume['id'] }}" {% if v['id'] == selected_version_id %}selected{% endif %}>v{{ v['version_no'] }}（{{ source_label(v['source']) }}）</option>
+          {% endfor %}
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <label for="job-template-select">岗位模板（可选，选择后自动带入岗位名与 JD）</label>
+    <select id="job-template-select">
+      <option value="" data-scope="" data-id="" data-title="" data-jd="">不使用模板（手动填写）</option>
+      <optgroup label="内置岗位">
+        {% for j in jobs_grouped.builtin %}
+        <option value="builtin:{{ j['id'] }}" data-scope="builtin" data-id="{{ j['id'] }}" data-title="{{ j['title'] }}" data-jd="{{ j['jd_text'] or '' }}"
+          {% if selected_template_scope == 'builtin' and selected_job_template_id|string == j['id']|string %}selected{% endif %}>{{ j['title'] }}{% if j['category'] %}（{{ j['category'] }}）{% endif %}</option>
+        {% endfor %}
+      </optgroup>
+      {% if jobs_grouped.mine %}
+      <optgroup label="我的岗位">
+        {% for j in jobs_grouped.mine %}
+        <option value="mine:{{ j['id'] }}" data-scope="mine" data-id="{{ j['id'] }}" data-title="{{ j['title'] }}" data-jd="{{ j['jd_text'] or '' }}"
+          {% if selected_template_scope == 'mine' and selected_job_template_id|string == j['id']|string %}selected{% endif %}>{{ j['title'] }}</option>
+        {% endfor %}
+      </optgroup>
+      {% endif %}
+    </select>
+    <input type="hidden" id="job_template_id" name="job_template_id" value="{{ selected_job_template_id }}">
+    <input type="hidden" id="template_scope" name="template_scope" value="{{ selected_template_scope }}">
+    <div class="hint" id="template-hint"></div>
+  </div>
+
+  <div class="form-row">
+    <label for="target_job">目标岗位 <span class="required">*</span></label>
+    <input id="target_job" type="text" name="target_job" value="{{ target_job }}" maxlength="100" required>
+    <div class="hint char-counter" data-target="#target_job" data-min="1" data-max="100">0/100</div>
+    {% if field == 'target_job' and error %}<div class="field-error">{{ error }}</div>{% endif %}
+  </div>
+
+  <div class="form-row">
+    <label for="jd_text">岗位描述（JD，选填，最多 5000 字）</label>
+    <textarea id="jd_text" name="jd_text" rows="8" maxlength="5000">{{ jd_text }}</textarea>
+    <div class="hint char-counter" data-target="#jd_text" data-min="0" data-max="5000">0/5000</div>
+    {% if field == 'jd_text' and error %}<div class="field-error">{{ error }}</div>{% endif %}
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" data-loading-text="提交中…">提交分析</button>
+    <a class="btn btn-link" href="{{ url_for('resumes.list_resumes') }}">返回我的简历</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

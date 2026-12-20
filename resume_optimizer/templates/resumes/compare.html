@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state, json_script %}
+{% block title %}版本对比{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">版本对比：{{ resume['title'] }}</h1>
+  <a class="btn" href="{{ url_for('resumes.detail', resume_id=resume['id']) }}">返回详情</a>
+</div>
+
+{% if empty %}
+{{ empty_state('至少需要两个版本才能对比，请先编辑生成新版本或发起改写采纳。', '在线编辑', url_for('resumes.edit', resume_id=resume['id'])) }}
+{% else %}
+<form method="get" action="{{ url_for('resumes.compare', resume_id=resume['id']) }}" class="filter-bar">
+  <label>版本 A
+    <select name="a" class="auto-submit">
+      {% for v in versions %}
+      <option value="{{ v['id'] }}" {% if v['id'] == version_a['id'] %}selected{% endif %}>v{{ v['version_no'] }}（{{ source_label(v['source']) }}）</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>版本 B
+    <select name="b" class="auto-submit">
+      {% for v in versions %}
+      <option value="{{ v['id'] }}" {% if v['id'] == version_b['id'] %}selected{% endif %}>v{{ v['version_no'] }}（{{ source_label(v['source']) }}）</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit" class="btn">对比</button>
+</form>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>版本 A：v{{ version_a['version_no'] }}</h2>
+    <p class="muted">来源：{{ source_label(version_a['source']) }} · 创建时间：{{ version_a['created_at'] }}</p>
+    <p>{{ version_a['change_note'] or '—' }}</p>
+    <a href="{{ url_for('resumes.version_view', resume_id=resume['id'], version_id=version_a['id']) }}">查看版本全文</a>
+  </div>
+  <div class="card">
+    <h2>版本 B：v{{ version_b['version_no'] }}</h2>
+    <p class="muted">来源：{{ source_label(version_b['source']) }} · 创建时间：{{ version_b['created_at'] }}</p>
+    <p>{{ version_b['change_note'] or '—' }}</p>
+    <a href="{{ url_for('resumes.version_view', resume_id=resume['id'], version_id=version_b['id']) }}">查看版本全文</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card score-compare">
+    <h2>综合评分对比</h2>
+    <div class="score-pair">
+      <div>
+        <div class="muted">A · v{{ version_a['version_no'] }}</div>
+        {% if ana_a and ana_a['score'] is not none %}
+        <div class="score-num">{{ ana_a['score'] }}</div>
+        <div class="muted">{{ ana_a['target_job'] }} · {{ ana_a['time'] }}</div>
+        {% else %}
+        <p class="muted">未分析</p>
+        <a href="{{ url_for('analysis.analyze', resume_id=resume['id'], version_id=version_a['id']) }}">去分析</a>
+        {% endif %}
+      </div>
+      <div class="delta-box">
+        {% if score_delta is not none %}
+          {% if score_delta > 0 %}<span class="delta-up">▲ +{{ score_delta }}</span>
+          {% elif score_delta < 0 %}<span class="delta-down">▼ {{ score_delta }}</span>
+          {% else %}<span class="delta-flat">— 0</span>{% endif %}
+        {% else %}<span class="muted">—</span>{% endif %}
+      </div>
+      <div>
+        <div class="muted">B · v{{ version_b['version_no'] }}</div>
+        {% if ana_b and ana_b['score'] is not none %}
+        <div class="score-num">{{ ana_b['score'] }}</div>
+        <div class="muted">{{ ana_b['target_job'] }} · {{ ana_b['time'] }}</div>
+        {% else %}
+        <p class="muted">未分析</p>
+        <a href="{{ url_for('analysis.analyze', resume_id=resume['id'], version_id=version_b['id']) }}">去分析</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>四维对比</h2>
+    <div id="compare-radar" class="chart-box"></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>维度</th><th>A</th><th>B</th><th>变化</th></tr></thead>
+        <tbody>
+          {% for d in dim_rows %}
+          <tr>
+            <td>{{ d.name }}</td>
+            <td>{{ d.a if d.a is not none else '—' }}</td>
+            <td>{{ d.b if d.b is not none else '—' }}</td>
+            <td>
+              {% if d.delta is not none %}
+                {% if d.delta > 0 %}<span class="delta-up">▲ +{{ d.delta }}</span>
+                {% elif d.delta < 0 %}<span class="delta-down">▼ {{ d.delta }}</span>
+                {% else %}<span class="delta-flat">— 0</span>{% endif %}
+              {% else %}—{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>文本差异（A → B）</h2></div>
+  <div class="table-wrap">
+    <table class="table diff-table">
+      <thead><tr><th style="width:50%">版本 A（v{{ version_a['version_no'] }}）</th><th style="width:50%">版本 B（v{{ version_b['version_no'] }}）</th></tr></thead>
+      <tbody>
+        {% for item in diff_items %}
+          {% if item.kind == 'fold' %}
+            {% set fold_idx = loop.index %}
+            {% for r in item.head %}
+            <tr class="diff-{{ r[0] }}"><td>{{ r[1] }}</td><td>{{ r[2] }}</td></tr>
+            {% endfor %}
+            <tr class="diff-fold">
+              <td colspan="2">
+                … 省略 {{ item.hidden_count }} 行相同内容
+                <button type="button" class="btn btn-link js-expand-diff" data-target="diff-fold-{{ fold_idx }}" data-count="{{ item.hidden_count }}">展开</button>
+              </td>
+            </tr>
+            {% for r in item.hidden %}
+            <tr class="diff-{{ r[0] }} diff-fold-row" data-fold="diff-fold-{{ fold_idx }}" hidden><td>{{ r[1] }}</td><td>{{ r[2] }}</td></tr>
+            {% endfor %}
+            {% for r in item.tail %}
+            <tr class="diff-{{ r[0] }}"><td>{{ r[1] }}</td><td>{{ r[2] }}</td></tr>
+            {% endfor %}
+          {% else %}
+            <tr class="diff-{{ item.tag }}">
+              <td class="{{ 'cell-empty' if not item.left else '' }}">{{ item.left }}</td>
+              <td class="{{ 'cell-empty' if not item.right else '' }}">{{ item.right }}</td>
+            </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{ json_script('compare-chart-data', chart_data) }}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/echarts.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

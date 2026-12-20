@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import json_script %}
+{% block title %}管理后台{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">管理后台</h1>
+  <div class="btn-group">
+    <a class="btn" href="{{ url_for('admin.users') }}">用户管理</a>
+    <a class="btn" href="{{ url_for('admin.contents') }}">内容管理</a>
+    <a class="btn" href="{{ url_for('admin.model') }}">模型配置</a>
+    <a class="btn" href="{{ url_for('admin.prompts') }}">提示词</a>
+    <a class="btn" href="{{ url_for('admin.logs') }}">操作日志</a>
+  </div>
+</div>
+
+<div class="stats-grid stats-4">
+  <div class="stat-card"><div class="stat-label">用户总数</div><div class="stat-value">{{ stats.users_total }}</div></div>
+  <div class="stat-card"><div class="stat-label">今日新增</div><div class="stat-value">{{ stats.users_today }}</div></div>
+  <div class="stat-card"><div class="stat-label">近 7 日新增</div><div class="stat-value">{{ stats.users_7d }}</div></div>
+  <div class="stat-card"><div class="stat-label">简历总数</div><div class="stat-value">{{ stats.resumes_total }}</div></div>
+  <div class="stat-card"><div class="stat-label">分析总数</div><div class="stat-value">{{ stats.analyses_total }}</div></div>
+  <div class="stat-card"><div class="stat-label">成功数</div><div class="stat-value">{{ stats.analyses_success }}</div></div>
+  <div class="stat-card"><div class="stat-label">失败数</div><div class="stat-value">{{ stats.analyses_failed }}</div></div>
+  <div class="stat-card"><div class="stat-label">平均分</div><div class="stat-value">{{ stats.avg_score if stats.avg_score is not none else '—' }}</div></div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>近 7 日分析量</h2></div>
+    <div id="admin-daily-chart" class="chart-box"></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>热门岗位 Top 5</h2></div>
+    <div id="admin-top-jobs-chart" class="chart-box"></div>
+  </section>
+</div>
+
+<nav class="admin-nav card">
+  <a href="{{ url_for('admin.job_templates') }}">岗位模板管理</a>
+  <a href="{{ url_for('admin.resume_templates') }}">简历模板管理</a>
+  <a href="{{ url_for('admin.contents', tab='analyses') }}">分析内容管理</a>
+</nav>
+{{ json_script('admin-dashboard-data', chart_data) }}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/echarts.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

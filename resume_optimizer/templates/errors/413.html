@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}文件过大{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="error-code">413</div>
+  <h1>文件超过大小限制</h1>
+  <p>请压缩或精简文件后重试。</p>
+  <a class="btn btn-primary" href="{{ url_for('resumes.new_resume') }}">返回新建简历</a>
+</div>
+{% endblock %}

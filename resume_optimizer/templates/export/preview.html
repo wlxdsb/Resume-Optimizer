@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}导出简历{% endblock %}
+{% block content %}
+<div class="page-head no-print">
+  <h1 class="page-title">导出简历：{{ resume['title'] }}</h1>
+  <a class="btn" href="{{ url_for('resumes.detail', resume_id=resume['id']) }}">返回详情</a>
+</div>
+
+{% if no_templates %}
+<div class="card">
+  <div class="empty-state">
+    <p>暂无可用模板，请联系管理员。</p>
+    <a class="btn" href="{{ url_for('resumes.detail', resume_id=resume['id']) }}">返回简历</a>
+  </div>
+</div>
+{% else %}
+<div class="toolbar card no-print">
+  <form method="get" action="{{ url_for('export.preview', resume_id=resume['id']) }}" class="filter-bar">
+    <label>模板
+      <select name="template_id" class="auto-submit">
+        {% for t in templates %}
+        <option value="{{ t['id'] }}" {% if t['id']|string == template_id %}selected{% endif %}>{{ t['name'] }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>版本
+      <select name="version_id" class="auto-submit">
+        {% for v in versions %}
+        <option value="{{ v['id'] }}" {% if v['id']|string == version_id %}selected{% endif %}>v{{ v['version_no'] }}（{{ source_label(v['source']) }}）</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn">切换</button>
+  </form>
+  <div class="btn-group">
+    <a class="btn btn-primary" href="{{ url_for('export.word', resume_id=resume['id'], template_id=template_id, version_id=version_id) }}">下载 Word</a>
+    <button type="button" class="btn" id="btn-export-pdf">导出 PDF</button>
+  </div>
+  <p class="hint">导出 PDF 请在打印对话框选择「另存为 PDF」，纸张 A4，边距默认。</p>
+</div>
+
+<div class="preview-wrap" style="background: {{ style.preview_bg or '#EEF1F5' }};">
+  <article class="resume-page tpl-{{ style.key }}"
+    style="--font-family: '{{ style.font_family }}';
+           --title-size: {{ style.title.font_size_pt }}pt;
+           --title-color: {{ style.title.color }};
+           --title-weight: {{ '700' if style.title.bold else '400' }};
+           --title-align: {{ style.title.align }};
+           --title-after: {{ style.title.space_after_pt }}pt;
+           --contact-size: {{ style.contact.font_size_pt }}pt;
+           --contact-color: {{ style.contact.color }};
+           --contact-align: {{ style.contact.align }};
+           --contact-after: {{ style.contact.space_after_pt }}pt;
+           --section-size: {{ style.section_title.font_size_pt }}pt;
+           --section-color: {{ style.section_title.color }};
+           --section-before: {{ style.section_title.space_before_pt }}pt;
+           --section-after: {{ style.section_title.space_after_pt }}pt;
+           --body-size: {{ style.body.font_size_pt }}pt;
+           --body-color: {{ style.body.color }};
+           --line-height: {{ style.body.line_spacing }};
+           --body-after: {{ style.body.space_after_pt }}pt;
+           --bullet-indent: {{ style.bullet.indent_mm }}mm;
+           --page-pad: {{ style.page.margin_top_mm }}mm {{ style.page.margin_right_mm }}mm {{ style.page.margin_bottom_mm }}mm {{ style.page.margin_left_mm }}mm;
+           width: {{ style.page.width_mm }}mm; min-height: {{ style.page.height_mm }}mm;">
+    <h1 class="r-title">{{ model.display_name }}</h1>
+    {% if model.contact %}
+    <div class="r-contact">{{ model.contact | map(attribute='value') | join(style.contact.separator) }}</div>
+    {% endif %}
+    {% for sec in model.sections %}
+      {% if sec.title %}<h2 class="r-section-title">{{ sec.title }}</h2>{% endif %}
+      {% for block in sec.blocks %}
+        {% if block.type == 'paragraph' %}
+        <p class="r-paragraph">{{ block.text }}</p>
+        {% else %}
+        <ul class="r-bullets">{% for it in block['items'] %}<li>{{ it }}</li>{% endfor %}</ul>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+  </article>
+</div>
+{% endif %}
+{% endblock %}

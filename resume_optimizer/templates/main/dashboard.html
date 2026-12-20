@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, json_script, empty_state %}
+{% block title %}工作台{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">你好，{{ display_name }}</h1>
+    <p class="muted">欢迎使用智能简历优化辅助系统</p>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card"><div class="stat-label">简历数</div><div class="stat-value">{{ stats.resume_count }}</div></div>
+  <div class="stat-card"><div class="stat-label">分析次数</div><div class="stat-value">{{ stats.analysis_count }}</div></div>
+  <div class="stat-card"><div class="stat-label">平均分</div><div class="stat-value">{{ stats.avg_score if stats.avg_score is not none else '—' }}</div></div>
+  <div class="stat-card"><div class="stat-label">最高分</div><div class="stat-value">{{ stats.max_score if stats.max_score is not none else '—' }}</div></div>
+</div>
+
+<div class="quick-actions">
+  <a class="quick-card" href="{{ url_for('resumes.new_resume') }}"><strong>上传简历</strong><span>上传文件或粘贴文本</span></a>
+  <a class="quick-card" href="{{ url_for('analysis.analyze') }}"><strong>发起分析</strong><span>选择岗位并开始智能分析</span></a>
+  <a class="quick-card" href="{{ url_for('analysis.history') }}"><strong>查看历史</strong><span>查看全部分析记录</span></a>
+  <a class="quick-card" href="{{ url_for('export.preview', resume_id=latest_resume['id']) if latest_resume else url_for('resumes.list_resumes') }}"><strong>导出简历</strong><span>预览并导出 Word / PDF</span></a>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>最近分析</h2>
+    <a href="{{ url_for('analysis.history') }}">查看全部</a>
+  </div>
+  {% if recent %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>编号</th><th>简历</th><th>版本</th><th>目标岗位</th><th>评分</th><th>状态</th><th>时间</th><th>操作</th></tr>
+      </thead>
+      <tbody>
+        {% for r in recent %}
+        <tr>
+          <td>{{ r['id'] }}</td>
+          <td>{{ r['resume_title'] }}</td>
+          <td>v{{ r['version_no'] }}</td>
+          <td>{{ r['target_job'] }}</td>
+          <td>{{ r['score'] if r['score'] is not none else '—' }}</td>
+          <td>{{ status_badge(r['status']) }}</td>
+          <td>{{ r['created_at'] }}</td>
+          <td>
+            {% if r['status'] == 'success' %}
+            <a href="{{ url_for('analysis.result', analysis_id=r['id']) }}">查看结果</a>
+            {% else %}
+            <a href="{{ url_for('analysis.progress', analysis_id=r['id']) }}">查看进度</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {{ empty_state('还没有分析记录，先新建简历并发起一次分析吧。', '发起分析', url_for('analysis.analyze')) }}
+  {% endif %}
+</section>
+
+{% if mini_points %}
+<section class="card">
+  <div class="card-head"><h2>最近简历评分趋势</h2></div>
+  <div id="mini-trend-chart" class="chart-box chart-sm"></div>
+  {{ json_script('dashboard-data', mini_data) }}
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/echarts.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

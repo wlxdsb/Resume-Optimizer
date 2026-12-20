@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}提示词 v{{ prompt['version'] }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">提示词：{{ prompt['name'] }} v{{ prompt['version'] }}</h1>
+  <a class="btn" href="{{ url_for('admin.prompts') }}">返回提示词管理</a>
+</div>
+<section class="card meta-card">
+  <p class="muted">状态：{{ '当前启用' if prompt['is_active'] == 1 else '历史版本' }} · 更新时间：{{ prompt['updated_at'] }} · 修改人：{{ prompt['updater_username'] or '系统' }}</p>
+</section>
+<section class="card">
+  <pre class="resume-text">{{ prompt['content'] }}</pre>
+</section>
+{% endblock %}

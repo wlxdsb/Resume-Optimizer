@@ -1,0 +1,2112 @@
+{
+  "generated_at": "2026-12-19 15:44:00",
+  "total": 244,
+  "passed": 241,
+  "failed": 3,
+  "defects": [
+    {
+      "id": "D-ARCH-01",
+      "title": "路由层直接编写 SQL，违反单向分层依赖规则",
+      "severity": "中（架构/可维护性）",
+      "detail": "blueprints/* 中发现 34 处直接 db 查询/事务或 SQL 语句（设计 §3.2 规定路由层禁止直接写 SQL，SQL 应只出现在数据访问层经服务层调用）：admin.py:67, analysis.py:32, analysis.py:33, analysis.py:39, analysis.py:40, analysis.py:289, auth.py:85, main.py:16, main.py:17, main.py:19, main.py:20, main.py:34 等",
+      "design_ref": "§3.2"
+    },
+    {
+      "id": "D-FUNC-01",
+      "title": "简历列表按关键词搜索时分页总数未按过滤条件统计",
+      "severity": "中（功能/分页显示错误）",
+      "detail": "用户 bob 有 12 份简历，按标题关键词搜索命中 1 条，但页面分页显示“共 12 条”并出现多余页码；resume_service.list_own 中 total 的 COUNT 查询未应用 q 过滤条件，仅行查询过滤，导致分页总数/页数错误（第 2 页为空）。",
+      "design_ref": "§4.3 resume_service.list(search/page) / §5.1"
+    },
+    {
+      "id": "D-FUNC-02",
+      "title": "管理后台内容管理未提供/未接通按用户检索",
+      "severity": "低（功能缺口/与说明文档不一致）",
+      "detail": "admin_service.search_resumes/search_analyses 支持 q_user 参数，但 blueprints/admin.py 的 contents() 路由仅将单一 q 作为标题/岗位传递，页面也无“所属用户”输入框，导致 README 3.7 所述“按用户、标题/岗位、日期检索”无法按用户筛选。",
+      "design_ref": "§5.7 内容管理 / README §3.7"
+    }
+  ],
+  "perf": {
+    "submit_latency_single_ms": 10.77,
+    "status_api_latency_ms_samples": [
+      9.82,
+      20.26,
+      8.35,
+      4.42,
+      28.89,
+      34.39,
+      37.83
+    ],
+    "inspector_reaction_seconds": 1.6,
+    "word_export_ms_single": 103.4,
+    "concurrent_edit_ms": {
+      "max": 44.67,
+      "avg": 32.56
+    },
+    "page_latency_ms": {
+      "/history": {
+        "n": 5,
+        "p50": 22.26,
+        "p95": 41.4,
+        "max": 41.4,
+        "avg": 25.0
+      },
+      "/history_filtered": {
+        "n": 5,
+        "p50": 8.38,
+        "p95": 31.06,
+        "max": 31.06,
+        "avg": 15.84
+      },
+      "/resumes_61": {
+        "n": 5,
+        "p50": 6.92,
+        "p95": 14.17,
+        "max": 14.17,
+        "avg": 8.33
+      },
+      "/admin/dashboard": {
+        "n": 5,
+        "p50": 10.55,
+        "p95": 31.8,
+        "max": 31.8,
+        "avg": 16.08
+      },
+      "/admin/contents_analyses": {
+        "n": 5,
+        "p50": 6.49,
+        "p95": 28.79,
+        "max": 28.79,
+        "avg": 12.57
+      },
+      "/admin/logs": {
+        "n": 5,
+        "p50": 9.23,
+        "p95": 16.06,
+        "max": 16.06,
+        "avg": 11.63
+      },
+      "/admin/users": {
+        "n": 5,
+        "p50": 23.52,
+        "p95": 30.23,
+        "max": 30.23,
+        "avg": 20.01
+      },
+      "dashboard_20u": {
+        "p50": 76.65,
+        "p95": 116.21,
+        "max": 122.82
+      },
+      "resumes_20u": {
+        "p50": 88.85,
+        "p95": 102.82,
+        "max": 112.86
+      }
+    },
+    "word_export_ms": {
+      "n": 3,
+      "p50": 30.42,
+      "p95": 58.27,
+      "max": 58.27,
+      "avg": 37.78
+    },
+    "upload_parse_ms": {
+      "txt": {
+        "avg": 25.44,
+        "max": 31.04
+      },
+      "docx": {
+        "avg": 28.23,
+        "max": 36.08
+      },
+      "pdf": {
+        "avg": 117.44,
+        "max": 261.87
+      }
+    },
+    "load_setup_seconds": 0.72,
+    "load_20users": {
+      "wall_seconds": 3.14,
+      "submit_ms": {
+        "p50": 114.95,
+        "p95": 235.92,
+        "max": 246.43
+      },
+      "dashboard_ms": {
+        "p50": 76.65,
+        "p95": 116.21,
+        "max": 122.82
+      },
+      "resumes_ms": {
+        "p50": 88.85,
+        "p95": 102.82,
+        "max": 112.86
+      },
+      "poll_api_ms": {
+        "n": 138,
+        "p50": 19.47,
+        "p95": 57.28,
+        "max": 86.27
+      },
+      "mock_max_concurrent": 3,
+      "mock_total_calls": 20,
+      "success": 20,
+      "failed": []
+    }
+  },
+  "results": [
+    {
+      "id": "S0-01",
+      "module": "启动部署",
+      "name": "应用进程启动并可访问登录页",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§8.2"
+    },
+    {
+      "id": "S0-02",
+      "module": "数据架构",
+      "name": "SQLite 9 张核心表齐全",
+      "passed": true,
+      "detail": "actual=9 expected=9",
+      "design_ref": "§6.2"
+    },
+    {
+      "id": "S0-03",
+      "module": "启动种子",
+      "name": "管理员账号已种子创建",
+      "passed": true,
+      "detail": "actual=1 expected=1",
+      "design_ref": "§5.6/§8.2"
+    },
+    {
+      "id": "S0-04",
+      "module": "启动种子",
+      "name": "6 个内置岗位模板",
+      "passed": true,
+      "detail": "actual=6 expected=6",
+      "design_ref": "§4.4"
+    },
+    {
+      "id": "S0-05",
+      "module": "启动种子",
+      "name": "2 套简历模板",
+      "passed": true,
+      "detail": "actual=2 expected=2",
+      "design_ref": "§4.4"
+    },
+    {
+      "id": "S0-06",
+      "module": "启动种子",
+      "name": "默认提示词 v1 启用",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "S0-07",
+      "module": "启动种子",
+      "name": "默认配置行 12 条",
+      "passed": true,
+      "detail": "actual=12 expected=12",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "S0-08",
+      "module": "部署",
+      "name": "secret.key 已生成且非空",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "S0-09",
+      "module": "日志",
+      "name": "logs/app.log 与 logs/error.log 存在",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§8.3"
+    },
+    {
+      "id": "S0-10",
+      "module": "数据架构",
+      "name": "SQLite 启用 WAL 模式",
+      "passed": true,
+      "detail": "('wal',)",
+      "design_ref": "§6.3"
+    },
+    {
+      "id": "S0-11",
+      "module": "启动种子",
+      "name": "内置岗位名称唯一索引存在",
+      "passed": true,
+      "detail": "actual=4 expected=4",
+      "design_ref": "§6.2"
+    },
+    {
+      "id": "S0-12",
+      "module": "认证安全",
+      "name": "未登录访问工作台重定向到登录页并保留 next",
+      "passed": true,
+      "detail": "302 /login?next=/",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "S0-13",
+      "module": "认证安全",
+      "name": "登录页含 CSRF meta 与安全响应头",
+      "passed": true,
+      "detail": "{'Server': 'Werkzeug/3.1.9 Python/3.14.6', 'Date': 'Sat, 19 Dec 2026 07:43:20 GMT', 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': '2000', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'same-origin', 'Content-Security-Policy': \"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'\", 'Vary': 'Cookie', 'Set-Cookie': 'session=eyJfY3NyZl90b2tlbiI6Ik9OaEU5NTVlYkxwclFaMWZXRmRmdTlJNTNMZEtjZmVuQVlQWlNzNFhrODgifQ.ayY1mA.oQqgcdPgsjKM7n0x_lUPXzQYgH0; HttpOnly; Path=/; SameSite=Lax', 'Connection': 'close'}",
+      "design_ref": "§7"
+    },
+    {
+      "id": "S0-14",
+      "module": "认证安全",
+      "name": "未登录调用状态 API 返回 401 JSON",
+      "passed": true,
+      "detail": "401 {\"error\":\"\\u672a\\u767b\\u5f55\"}\n",
+      "design_ref": "§5.1"
+    },
+    {
+      "id": "S0-15",
+      "module": "错误处理",
+      "name": "404 统一错误页",
+      "passed": true,
+      "detail": "404",
+      "design_ref": "§5.1"
+    },
+    {
+      "id": "S0-16",
+      "module": "上传安全",
+      "name": "uploads 目录不可通过 Web 访问",
+      "passed": true,
+      "detail": "404",
+      "design_ref": "§6.4"
+    },
+    {
+      "id": "S0-17",
+      "module": "架构约束",
+      "name": "路由层(blueprints)不直接写 SQL（设计 §3.2 依赖规则）",
+      "passed": false,
+      "detail": "发现 34 处直接 SQL/数据库访问: admin.py:67, analysis.py:32, analysis.py:33, analysis.py:39, analysis.py:40, analysis.py:289, auth.py:85, main.py:16",
+      "design_ref": "§3.2"
+    },
+    {
+      "id": "S0-18",
+      "module": "架构约束",
+      "name": "服务层不依赖 Flask（可用 worker 线程/测试直接调用）",
+      "passed": true,
+      "detail": "[]",
+      "design_ref": "§3.2"
+    },
+    {
+      "id": "S0-19",
+      "module": "架构约束",
+      "name": "核心适配模块(llm/校验/解析)不访问数据库或 Flask",
+      "passed": true,
+      "detail": "[]",
+      "design_ref": "§3.2"
+    },
+    {
+      "id": "S0-20",
+      "module": "部署约束",
+      "name": "模板无外部 CDN/外网资源引用",
+      "passed": true,
+      "detail": "[]",
+      "design_ref": "§2.3/§3.3"
+    },
+    {
+      "id": "S0-21",
+      "module": "部署约束",
+      "name": "本地 ECharts 资源存在且完整",
+      "passed": true,
+      "detail": "1030855",
+      "design_ref": "§3.3"
+    },
+    {
+      "id": "S0-22",
+      "module": "异步分析",
+      "name": "进度页脚本按 1.5s 轮询状态接口",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.3/ADR-08"
+    },
+    {
+      "id": "S0-23",
+      "module": "导出",
+      "name": "预览页样式含 @page A4 与 @media print",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.5"
+    },
+    {
+      "id": "S0-24",
+      "module": "日志",
+      "name": "日志轮转配置 5MB×5 且含脱敏过滤器",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§8.3"
+    },
+    {
+      "id": "M1-01",
+      "module": "认证",
+      "name": "用户名长度校验",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-02",
+      "module": "认证",
+      "name": "邮箱格式校验",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-03",
+      "module": "认证",
+      "name": "密码强度校验(8~32含字母数字)",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-04",
+      "module": "认证",
+      "name": "两次密码一致校验",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-05",
+      "module": "认证",
+      "name": "注册成功自动登录并 302 跳转工作台",
+      "passed": true,
+      "detail": "302 /",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-06",
+      "module": "会话安全",
+      "name": "会话 Cookie 带 HttpOnly 与 SameSite=Lax",
+      "passed": true,
+      "detail": "session=.eJwVyDEOgzAMBdCrVH9mAKuBNFfBUVVMLJC6uX9CuXvFG9-Ft38_cbRAWS88figrgmYtAgOUs7WsTFM25SzTqEzycqX7eM8mosxuTfn0xZVLkoza6wCeO4r0Px6ZHy4.ayY1mA.Unyb6OTCH6CMVT5lQ5puJL7YSBY; HttpOnly; Path=/; SameSite=",
+      "design_ref": "§5.2/§7"
+    },
+    {
+      "id": "M1-07",
+      "module": "认证",
+      "name": "密码以 Werkzeug 哈希入库且不存明文",
+      "passed": true,
+      "detail": "scrypt:32768:8:1$k3evkdXIOAtUJ",
+      "design_ref": "§5.2/§7"
+    },
+    {
+      "id": "M1-08",
+      "module": "会话安全",
+      "name": "注册后会话重建，旧 CSRF Token 失效",
+      "passed": true,
+      "detail": "403",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-09",
+      "module": "认证",
+      "name": "用户名唯一性校验",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-10",
+      "module": "认证",
+      "name": "邮箱唯一性校验",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-11",
+      "module": "认证",
+      "name": "登出成功回到登录页",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-12",
+      "module": "认证",
+      "name": "登出后访问受限页被重定向登录",
+      "passed": true,
+      "detail": "302",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-13",
+      "module": "认证",
+      "name": "登录失败统一提示「账号或密码错误」",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-14",
+      "module": "认证",
+      "name": "支持邮箱登录",
+      "passed": true,
+      "detail": "302",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-15",
+      "module": "认证",
+      "name": "支持用户名登录",
+      "passed": true,
+      "detail": "302",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-16",
+      "module": "认证",
+      "name": "登录成功更新 last_login_at",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-17",
+      "module": "审计",
+      "name": "匿名登录失败写 operation_log(user_id 可空, username 快照)",
+      "passed": true,
+      "detail": "{'id': 7, 'user_id': None, 'username': 'no_such_user_xyz', 'role': None, 'action': 'login_failed', 'target_type': None, 'target_id': None, 'detail': '账号不存在', 'ip': '127.0.0.1', 'created_at': '2026-12-19 15:43:21'}",
+      "design_ref": "§6.1/§5.2"
+    },
+    {
+      "id": "M1-18",
+      "module": "个人中心",
+      "name": "修改资料成功",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-19",
+      "module": "个人中心",
+      "name": "改密校验当前密码",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-20",
+      "module": "个人中心",
+      "name": "修改密码成功",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-21",
+      "module": "认证",
+      "name": "旧密码登录失败",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-22",
+      "module": "认证",
+      "name": "新密码登录成功",
+      "passed": true,
+      "detail": "302",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M1-23",
+      "module": "权限",
+      "name": "普通用户访问 /admin/* 返回 403",
+      "passed": true,
+      "detail": "403",
+      "design_ref": "§5.1/§7"
+    },
+    {
+      "id": "M1-24",
+      "module": "审计",
+      "name": "越权访问后台写入操作日志",
+      "passed": true,
+      "detail": "{'id': 13, 'user_id': 2, 'username': 'alice', 'role': 'user', 'action': 'admin_access_denied', 'target_type': 'route', 'target_id': None, 'detail': '/admin', 'ip': '127.0.0.1', 'created_at': '2026-12-19 15:43:22'}",
+      "design_ref": "§4.2/§7"
+    },
+    {
+      "id": "M1-25",
+      "module": "隐私提示",
+      "name": "新建简历页展示隐私提示",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M1-26",
+      "module": "隐私提示",
+      "name": "发起分析页展示隐私提示",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M2-01",
+      "module": "简历上传",
+      "name": "上传 txt 成功并跳转详情",
+      "passed": true,
+      "detail": "302 /resumes/1",
+      "design_ref": "§5.2/§4.3"
+    },
+    {
+      "id": "M2-02",
+      "module": "简历上传",
+      "name": "txt 解析文本正确且生成 v1",
+      "passed": true,
+      "detail": "len=359",
+      "design_ref": "§4.3"
+    },
+    {
+      "id": "M2-03",
+      "module": "简历上传",
+      "name": "原始文件以 UUID 命名落盘 uploads/",
+      "passed": true,
+      "detail": "['e8ea1fc139da43bcbc73dc315c1db140.txt']",
+      "design_ref": "§6.4"
+    },
+    {
+      "id": "M2-04",
+      "module": "上传安全",
+      "name": "上传文件不可通过 /uploads/ 访问",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§6.4"
+    },
+    {
+      "id": "M2-05",
+      "module": "结构化解析",
+      "name": "创建时生成 structured_json（含区块）",
+      "passed": true,
+      "detail": "dict_keys(['contact', 'sections'])",
+      "design_ref": "§4.4"
+    },
+    {
+      "id": "M2-06",
+      "module": "审计",
+      "name": "创建简历写入 operation_log(resume_create)",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M2-07",
+      "module": "简历上传",
+      "name": "上传 docx 解析成功（段落+表格）",
+      "passed": true,
+      "detail": "status=302 rid=2",
+      "design_ref": "§4.4"
+    },
+    {
+      "id": "M2-08",
+      "module": "简历上传",
+      "name": "上传 pdf 逐页提取文本成功",
+      "passed": true,
+      "detail": "status=302 len=354",
+      "design_ref": "§4.4"
+    },
+    {
+      "id": "M2-09",
+      "module": "上传安全",
+      "name": "拒绝非白名单扩展名",
+      "passed": true,
+      "detail": "302",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M2-10",
+      "module": "上传安全",
+      "name": "PDF 文件头 Magic 校验",
+      "passed": true,
+      "detail": "302",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M2-11",
+      "module": "上传安全",
+      "name": "txt 拒绝二进制 NUL 内容",
+      "passed": true,
+      "detail": "302",
+      "design_ref": "§7/§4.4"
+    },
+    {
+      "id": "M2-12",
+      "module": "上传安全",
+      "name": "拒绝空文件",
+      "passed": true,
+      "detail": "302",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M2-13",
+      "module": "简历创建",
+      "name": "粘贴内容过短(<20字)被拒绝",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M2-14",
+      "module": "简历创建",
+      "name": "粘贴内容过长(>20000字)被拒绝",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M2-15",
+      "module": "上传安全",
+      "name": "超过 5MB 文件被拒绝",
+      "passed": true,
+      "detail": "status=302",
+      "design_ref": "§7/§5.6"
+    },
+    {
+      "id": "M2-16",
+      "module": "上传安全",
+      "name": "超过 MAX_CONTENT_LENGTH 触发 413 并跳回新建页",
+      "passed": true,
+      "detail": "302 /resumes/new",
+      "design_ref": "§5.1"
+    },
+    {
+      "id": "M2-17",
+      "module": "简历创建",
+      "name": "粘贴创建主简历并生成 v1",
+      "passed": true,
+      "detail": "rid=4",
+      "design_ref": "§4.3"
+    },
+    {
+      "id": "M2-18",
+      "module": "简历详情",
+      "name": "详情页展示当前版本与版本历史",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§4.2"
+    },
+    {
+      "id": "M2-19",
+      "module": "简历管理",
+      "name": "重命名简历",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§4.2"
+    },
+    {
+      "id": "M2-20",
+      "module": "版本管理",
+      "name": "手动编辑生成新版本 v2(source=manual)",
+      "passed": true,
+      "detail": "v=2 manual",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M2-21",
+      "module": "版本管理",
+      "name": "内容未变化不生成新版本",
+      "passed": true,
+      "detail": "count=2",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M2-22",
+      "module": "版本管理",
+      "name": "恢复历史版本生成新版本 v3(source=restore) 且不删除旧版本",
+      "passed": true,
+      "detail": "v=3 restore",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M2-23",
+      "module": "版本管理",
+      "name": "可查看任意历史版本内容",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M2-24",
+      "module": "版本管理",
+      "name": "resume.current_version_id 指向最新版本",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M2-25",
+      "module": "简历管理",
+      "name": "软删除简历(is_deleted=1)并写日志",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7/ADR-05"
+    },
+    {
+      "id": "M2-26",
+      "module": "简历管理",
+      "name": "已删除简历详情返回 404",
+      "passed": true,
+      "detail": "404",
+      "design_ref": "§5.1"
+    },
+    {
+      "id": "M2-27",
+      "module": "认证",
+      "name": "注册第二个用户 bob",
+      "passed": true,
+      "detail": "302",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M2-28",
+      "module": "简历列表",
+      "name": "标题搜索结果分页总数应等于匹配条数(1)",
+      "passed": false,
+      "detail": "实际页面显示 共 12 条，匹配 1 条；表格链接数约 2",
+      "design_ref": "§4.3/§5.7"
+    },
+    {
+      "id": "M2-29",
+      "module": "SQL注入",
+      "name": "搜索关键词参数化查询无报错无注入",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M2-30",
+      "module": "健壮性",
+      "name": "非法排序/页码参数安全回退",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§6.3"
+    },
+    {
+      "id": "M3-01",
+      "module": "岗位模板",
+      "name": "内置 6 个岗位模板可见",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§4.4"
+    },
+    {
+      "id": "M3-02",
+      "module": "我的岗位",
+      "name": "新增我的岗位成功",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§4.3"
+    },
+    {
+      "id": "M3-03",
+      "module": "我的岗位",
+      "name": "同一用户岗位名唯一校验",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M3-04",
+      "module": "我的岗位",
+      "name": "编辑我的岗位",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§4.3"
+    },
+    {
+      "id": "M3-05",
+      "module": "岗位隔离",
+      "name": "我的岗位仅本人可见",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§4.2/§7"
+    },
+    {
+      "id": "M3-06",
+      "module": "水平越权",
+      "name": "越权更新他人岗位返回 404",
+      "passed": true,
+      "detail": "404",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M3-07",
+      "module": "水平越权",
+      "name": "越权删除他人岗位返回 404",
+      "passed": true,
+      "detail": "404",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M3-08",
+      "module": "我的岗位",
+      "name": "删除我的岗位成功",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§4.3"
+    },
+    {
+      "id": "M4-01",
+      "module": "异步任务",
+      "name": "提交分析立即 302 到进度页（不等模型）",
+      "passed": true,
+      "detail": "302 /analysis/1/progress",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-02",
+      "module": "性能NFR-01",
+      "name": "提交分析请求耗时 < 500ms（模型延迟 1.2s）",
+      "passed": true,
+      "detail": "实测 10.8 ms",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-03",
+      "module": "任务创建",
+      "name": "任务落库 pending/processing，固化提示词版本与模板归属",
+      "passed": true,
+      "detail": "{'id': 1, 'user_id': 2, 'resume_id': 4, 'version_id': 6, 'job_template_id': 1, 'target_job': '数据分析实习生', 'jd_text': '岗位职责：负责业务数据提取、清洗与分析，使用 SQL、Excel、Python；任职要求：本科，熟悉 SQL 与 Python。', 'prompt_template_id': 1, 'status': 'pending', 'llm_model': None, 'score': None, 'result_json': None, 'error_msg': None, 'retry_count': 0, 'is_deleted': 0, 'created_at': '2026-12-19 15:43:24', 'started_at': None, 'finished_at': None}",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-04",
+      "module": "审计",
+      "name": "发起分析写入 operation_log(analysis_create)",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M4-05",
+      "module": "进度页",
+      "name": "进度页可访问并挂载轮询脚本",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-06",
+      "module": "状态API",
+      "name": "轮询接口返回约定字段",
+      "passed": true,
+      "detail": "keys=['can_retry', 'elapsed_seconds', 'error_msg', 'id', 'redirect_url', 'status']",
+      "design_ref": "§5.1"
+    },
+    {
+      "id": "M4-07",
+      "module": "异步任务",
+      "name": "任务异步完成(status=success, redirect_url 正确)",
+      "passed": true,
+      "detail": "{'can_retry': False, 'elapsed_seconds': 1, 'error_msg': None, 'id': 1, 'redirect_url': '/analysis/1', 'status': 'success'}",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-08",
+      "module": "模型适配",
+      "name": "OpenAI 兼容调用携带 Bearer Key 且调用 1 次",
+      "passed": true,
+      "detail": "calls=1",
+      "design_ref": "§5.3/§3.3"
+    },
+    {
+      "id": "M4-09",
+      "module": "提示词组装",
+      "name": "消息包含 system 提示词 + 目标岗位 + JD + 简历原文",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-10",
+      "module": "结果校验",
+      "name": "入库 result_json 满足四维/3~6建议/2~3改写契约",
+      "passed": true,
+      "detail": "score=82",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-11",
+      "module": "结果页",
+      "name": "结果页渲染评分/等级/四维雷达/建议/改写",
+      "passed": true,
+      "detail": "{'indicators': ['岗位匹配度', '经历表述', '技能呈现', '结构规范'], 'values': [85, 76, 80, 87]}",
+      "design_ref": "§4.2/§5.3"
+    },
+    {
+      "id": "M4-12",
+      "module": "重复检测",
+      "name": "相同版本+岗位+JD 重复提交弹出确认页",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-13",
+      "module": "重复检测",
+      "name": "确认后允许提交新任务",
+      "passed": true,
+      "detail": "302 2",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-14",
+      "module": "异步任务",
+      "name": "确认后的任务执行成功",
+      "passed": true,
+      "detail": "{'can_retry': False, 'elapsed_seconds': 2, 'error_msg': None, 'id': 2, 'redirect_url': '/analysis/2', 'status': 'success'}",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-15",
+      "module": "重复检测",
+      "name": "超过 10 分钟窗口后不再触发重复确认",
+      "passed": true,
+      "detail": "302 /analysis/3/progress",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-16",
+      "module": "异步任务",
+      "name": "窗口外新任务执行成功",
+      "passed": true,
+      "detail": "{'can_retry': False, 'elapsed_seconds': 0, 'error_msg': None, 'id': 3, 'redirect_url': '/analysis/3', 'status': 'success'}",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-17",
+      "module": "表单校验",
+      "name": "目标岗位为空被拒绝",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-18",
+      "module": "表单校验",
+      "name": "JD 超过 5000 字被拒绝",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-19",
+      "module": "水平越权",
+      "name": "使用他人简历发起分析返回 404",
+      "passed": true,
+      "detail": "404",
+      "design_ref": "§5.3/§7"
+    },
+    {
+      "id": "M4-20",
+      "module": "表单校验",
+      "name": "校验失败不产生分析记录",
+      "passed": true,
+      "detail": "3->3",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-21",
+      "module": "模型适配",
+      "name": "超长简历按 llm.max_resume_chars=8000 截断后送模型",
+      "passed": true,
+      "detail": "sent_len=8000",
+      "design_ref": "§5.3/§5.6"
+    },
+    {
+      "id": "M4-22",
+      "module": "格式纠错",
+      "name": "首次输出非 JSON 时附纠错提示自动重试 1 次并成功",
+      "passed": true,
+      "detail": "status=success calls=2 msgs=4",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-F-500",
+      "module": "失败分类",
+      "name": "故障类别 500 → 文案「AI 服务暂时不可用，请稍后重试」且调用 2 次",
+      "passed": true,
+      "detail": "status=failed msg=AI 服务暂时不可用，请稍后重试 calls=2",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-F-401",
+      "module": "失败分类",
+      "name": "故障类别 401 → 文案「模型服务鉴权失败，请联系管理员检查配置」且调用 1 次",
+      "passed": true,
+      "detail": "status=failed msg=模型服务鉴权失败，请联系管理员检查配置 calls=1",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-F-429",
+      "module": "失败分类",
+      "name": "故障类别 429 → 文案「模型服务请求被拒绝（限流或参数错误），请稍后重试」且调用 1 次",
+      "passed": true,
+      "detail": "status=failed msg=模型服务请求被拒绝（限流或参数错误），请稍后重试 calls=1",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-F-bad",
+      "module": "失败分类",
+      "name": "故障类别 bad → 文案「AI 返回内容格式异常，请重试」且调用 2 次",
+      "passed": true,
+      "detail": "status=failed msg=AI 返回内容格式异常，请重试 calls=2",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-23",
+      "module": "日志脱敏",
+      "name": "上游错误详情中的疑似 Key 被脱敏不入日志",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§7/§8.3"
+    },
+    {
+      "id": "M4-24",
+      "module": "手动重试",
+      "name": "失败任务可手动重试且 retry_count 递增",
+      "passed": true,
+      "detail": "[302, 302, 302]",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-25",
+      "module": "手动重试",
+      "name": "达到 max_retry=3 后拒绝重试且 can_retry=false",
+      "passed": true,
+      "detail": "retry_count=3 can_retry=False",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-26",
+      "module": "并发上限",
+      "name": "同一用户第 4 个进行中任务被拒（上限 3）",
+      "passed": true,
+      "detail": "aids=[10, 11, 12] r4=302 /analyze?resume_id=18&version_id=20&target_job=%E5%B9%B6%E5%8F%91D&jd_text= active=3",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-27",
+      "module": "并发上限",
+      "name": "同一用户并发提交 8 个任务时进行中任务不得超过上限 3",
+      "passed": true,
+      "detail": "并发 8 次 POST 实际创建 3 个任务（DB 3 行）：['/analysis/13/progress', '/analysis/14/progress', '/analysis/15/progress']",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-28",
+      "module": "超时巡检",
+      "name": "巡检线程约每 5s 将超时 processing 任务置 failed(分析超时，请重试)",
+      "passed": true,
+      "detail": "delay=1.60s data={'can_retry': True, 'elapsed_seconds': 201, 'error_msg': '分析超时，请重试', 'id': 16, 'redirect_url': None, 'status': 'failed'}",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M4-29",
+      "module": "条件更新",
+      "name": "巡检置失败后，迟到的 worker 写回不覆盖状态(rowcount=0)",
+      "passed": true,
+      "detail": "{'status': 'failed', 'error_msg': '分析超时，请重试'}",
+      "design_ref": "§5.3/ADR-04"
+    },
+    {
+      "id": "M5-01",
+      "module": "采纳改写",
+      "name": "采纳 2 条改写生成新版本(source=rewrite, 关联 source_analysis_id)",
+      "passed": true,
+      "detail": "v=4 rewrite note=采纳改写 2 条（替换 2 处，跳过 0 条）",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-02",
+      "module": "采纳改写",
+      "name": "flash 提示展示新版本号、替换处数与跳过条数，change_note 记录摘要",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-03",
+      "module": "版本管理",
+      "name": "current_version_id 更新且写 operation_log(version_adopt)",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-04",
+      "module": "采纳改写",
+      "name": "重复采纳相同改写幂等（内容与最新版本一致不生成新版本）",
+      "passed": true,
+      "detail": "count=4",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-05",
+      "module": "采纳改写",
+      "name": "未命中原文时全部跳过、不生成版本并提示",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-06",
+      "module": "采纳改写",
+      "name": "未选择改写条目被拒绝",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-07",
+      "module": "版本对比",
+      "name": "对比页展示版本信息/四维雷达叠加/明细表/行级 diff",
+      "passed": true,
+      "detail": "status=200",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-08",
+      "module": "版本对比",
+      "name": "同一版本对比被阻止并重定向",
+      "passed": true,
+      "detail": "302",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-09",
+      "module": "版本对比",
+      "name": "非法版本参数返回 404",
+      "passed": true,
+      "detail": "404",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-10",
+      "module": "版本对比",
+      "name": "未指定参数时默认对比当前版本与上一版本",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-11",
+      "module": "版本对比",
+      "name": "仅一个版本时对比页展示空状态",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-12",
+      "module": "再次分析",
+      "name": "对采纳后的新版本再次发起分析成功",
+      "passed": true,
+      "detail": "{'can_retry': False, 'elapsed_seconds': 0, 'error_msg': None, 'id': 17, 'redirect_url': '/analysis/17', 'status': 'success'}",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-13",
+      "module": "分数趋势",
+      "name": "趋势数据源为成功分析并按岗位分组，含版本号/综合分/四维/时间/分析ID",
+      "passed": true,
+      "detail": "points=4 expected=4",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-14",
+      "module": "分数趋势",
+      "name": "非法岗位参数回退到首个有数据的岗位",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-15",
+      "module": "分数趋势",
+      "name": "无成功分析时趋势页空状态正常",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-16",
+      "module": "再次分析预填",
+      "name": "简历详情发起分析预填最近一次岗位与 JD",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M5-17",
+      "module": "再次分析预填",
+      "name": "按 analysis_id 预填简历/版本/岗位/JD",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.4"
+    },
+    {
+      "id": "M6-01",
+      "module": "导出预览",
+      "name": "预览页展示简历视图、模板选择、下载 Word/导出 PDF 按钮",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.5"
+    },
+    {
+      "id": "M6-02",
+      "module": "导出预览",
+      "name": "可切换模板与版本预览",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.5"
+    },
+    {
+      "id": "M6-03",
+      "module": "导出预览",
+      "name": "不存在/停用模板返回 404",
+      "passed": true,
+      "detail": "404",
+      "design_ref": "§5.5"
+    },
+    {
+      "id": "M6-04",
+      "module": "Word导出",
+      "name": "下载 Word 返回 docx 字节流与中文 RFC5987 文件名",
+      "passed": true,
+      "detail": "200 attachment; filename=\"resume_v4_20261219.docx\"; filename*=UTF-8''%E4%B8%BB%E7%AE%80%E5%8E%86-%E6%94%B9%E5%90%8D_v4_20261219.docx",
+      "design_ref": "§5.5"
+    },
+    {
+      "id": "M6-05",
+      "module": "Word导出",
+      "name": "Word 内容包含姓名/联系方式/区块与改写后正文(统一视图模型)",
+      "passed": true,
+      "detail": "张明\n13800000000  |  zhangming@example.com  |  数据分析实习生\n教育背景\n2023.9-2027.6 某某大学 网络工程专业 本科\n主修课程：数据库原理、Python程序设计\n实习经历\n2026.3-2026.6 某科技公司 数据部实习生\n负责部门业务数据清洗与整理，独立搭建 3 张周度报表，将报表产出时间从 2 小时缩短至 20 分钟。\n项目经历\n校园二",
+      "design_ref": "§5.5"
+    },
+    {
+      "id": "M6-06",
+      "module": "Word导出",
+      "name": "Word 页面为 A4 且模板字体样式生效(宋体)",
+      "passed": true,
+      "detail": "21.00x29.70 font=宋体",
+      "design_ref": "§5.5"
+    },
+    {
+      "id": "M6-07",
+      "module": "Word导出",
+      "name": "两套模板生成不同样式(font/modern)",
+      "passed": true,
+      "detail": "font=微软雅黑",
+      "design_ref": "§5.5"
+    },
+    {
+      "id": "M6-08",
+      "module": "导出审计",
+      "name": "导出 Word 写 operation_log 且 detail 仅记标题/版本/模板不记正文",
+      "passed": true,
+      "detail": "《主简历-改名》v4，模板《模块化简约》",
+      "design_ref": "§5.5/§5.7"
+    },
+    {
+      "id": "M6-09",
+      "module": "PDF导出",
+      "name": "预览页配套 A4 打印样式可通过静态资源访问",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.5"
+    },
+    {
+      "id": "M6-10",
+      "module": "Word导出",
+      "name": "支持导出指定历史版本",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.5"
+    },
+    {
+      "id": "M7-01",
+      "module": "管理员",
+      "name": "默认管理员登录后跳转后台",
+      "passed": true,
+      "detail": "302 /admin",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-02",
+      "module": "管理看板",
+      "name": "看板聚合统计与图表数据(近7日/热门岗位Top5)注入正确",
+      "passed": true,
+      "detail": "stats={'users_total': 5, 'resumes_total': 18, 'analyses_total': 17} top=5",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-03",
+      "module": "用户管理",
+      "name": "用户列表展示简历数/分析数与搜索",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-04",
+      "module": "用户管理",
+      "name": "用户搜索按用户名/邮箱过滤",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-05",
+      "module": "用户管理",
+      "name": "用户详情展示简历与分析记录",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-06",
+      "module": "用户管理",
+      "name": "禁用用户成功并写日志",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-07",
+      "module": "会话安全",
+      "name": "禁用后该用户下一次请求立即失效被踢出",
+      "passed": true,
+      "detail": "302",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M7-08",
+      "module": "会话安全",
+      "name": "禁用后状态 API 返回 401",
+      "passed": true,
+      "detail": "401",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M7-09",
+      "module": "认证",
+      "name": "禁用账号登录提示「账号已被禁用，请联系管理员」",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M7-10",
+      "module": "用户管理",
+      "name": "重新启用用户成功",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-11",
+      "module": "认证",
+      "name": "重新启用后可正常登录",
+      "passed": true,
+      "detail": "302",
+      "design_ref": "§5.2"
+    },
+    {
+      "id": "M7-12",
+      "module": "用户管理",
+      "name": "禁止禁用当前管理员自身",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-13",
+      "module": "用户管理",
+      "name": "禁止重置当前管理员自身密码",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-14",
+      "module": "用户管理",
+      "name": "管理员重置密码生成 12 位随机临时密码并仅展示一次",
+      "passed": true,
+      "detail": "pwd=found",
+      "design_ref": "§5.2/§5.7"
+    },
+    {
+      "id": "M7-15",
+      "module": "用户管理",
+      "name": "临时密码可登录且原密码失效",
+      "passed": true,
+      "detail": "302",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-16",
+      "module": "内容管理",
+      "name": "内容管理简历检索按标题过滤",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-17",
+      "module": "内容管理",
+      "name": "内容管理支持按用户检索简历",
+      "passed": false,
+      "detail": "按用户名 alice 搜索简历结果为空（路由未传递 q_user，页面仅有标题单输入框）",
+      "design_ref": "§5.7/README 3.7"
+    },
+    {
+      "id": "M7-18",
+      "module": "内容管理",
+      "name": "内容管理日期筛选与空状态",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-19",
+      "module": "内容管理",
+      "name": "分析记录检索按目标岗位过滤",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-20",
+      "module": "内容管理",
+      "name": "管理员查看简历原文写审计日志",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-21",
+      "module": "内容管理",
+      "name": "管理员查看分析结果写审计日志",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-22",
+      "module": "内容管理",
+      "name": "管理员删除简历为逻辑删除并写日志",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-23",
+      "module": "内容管理",
+      "name": "管理员删除分析记录为逻辑删除并写日志",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-24",
+      "module": "岗位模板管理",
+      "name": "岗位模板管理列表展示内置与引用计数",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-25",
+      "module": "岗位模板管理",
+      "name": "新增全局岗位模板",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-26",
+      "module": "岗位模板管理",
+      "name": "内置/全局岗位名称唯一校验",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-27",
+      "module": "岗位模板管理",
+      "name": "编辑全局岗位模板",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-28",
+      "module": "岗位模板归属",
+      "name": "分析记录固化 job_template_id 归属",
+      "passed": true,
+      "detail": "18",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M7-29",
+      "module": "岗位模板管理",
+      "name": "被引用模板删除降级为停用",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-30",
+      "module": "岗位模板管理",
+      "name": "未被引用全局模板可删除",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-31",
+      "module": "岗位模板管理",
+      "name": "内置岗位模板不可删除",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-32",
+      "module": "简历模板管理",
+      "name": "简历模板管理列表",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-33",
+      "module": "简历模板管理",
+      "name": "style_config_json 非法 JSON 被拒绝且不落库",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-34",
+      "module": "简历模板管理",
+      "name": "style_config_json 缺少必填字段被拒绝",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-35",
+      "module": "简历模板管理",
+      "name": "合法样式配置更新成功",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-36",
+      "module": "简历模板管理",
+      "name": "停用模板后导出预览仅使用启用模板",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§4.2/§5.5"
+    },
+    {
+      "id": "M7-37",
+      "module": "模型配置",
+      "name": "模型配置页仅显示掩码 Key 且不泄露完整 Key",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.6/§7"
+    },
+    {
+      "id": "M7-38",
+      "module": "模型配置",
+      "name": "有效配置展示三级来源与默认值(task_timeout=180 等)",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-39",
+      "module": "模型配置",
+      "name": "非法配置值(温度 2.0)被拒绝且不生效",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-40",
+      "module": "模型配置",
+      "name": "保存模型配置即时生效且 Key 以 Fernet 密文入库",
+      "passed": true,
+      "detail": "enc:v1:gAAAAABrJjW1V",
+      "design_ref": "§5.6/§7"
+    },
+    {
+      "id": "M7-41",
+      "module": "模型配置",
+      "name": "保存后页面仅显示新 Key 掩码",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-42",
+      "module": "模型配置",
+      "name": "新任务使用后台保存的 base_url/api_key/model（即时生效、无需重启）",
+      "passed": true,
+      "detail": "auth=Bearer sk-ad models={'mock-model-v2': 1} llm=mock-model-v2",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-43",
+      "module": "模型配置",
+      "name": "api_key 留空不覆盖已保存密钥，模型名可单独更新",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-44",
+      "module": "模型配置",
+      "name": "重复保存相同配置提示未发生变化",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-45",
+      "module": "提示词管理",
+      "name": "提示词页展示当前版本与历史",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-46",
+      "module": "提示词管理",
+      "name": "提示词长度校验(50~8000)",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-47",
+      "module": "提示词管理",
+      "name": "保存提示词新增版本 v2 并同事务停用旧版本",
+      "passed": true,
+      "detail": "v=2 active=1",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-48",
+      "module": "提示词管理",
+      "name": "新任务固化并实际使用新版本提示词（旧任务不受影响）",
+      "passed": true,
+      "detail": "prompt_id=2 v2=2",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-49",
+      "module": "提示词管理",
+      "name": "将历史 v1 内容发布为新版本 v3 并启用",
+      "passed": true,
+      "detail": "v=3",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-50",
+      "module": "提示词管理",
+      "name": "恢复默认提示词作为新版本插入且历史保留",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-51",
+      "module": "提示词管理",
+      "name": "历史提示词版本详情可查看",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.6"
+    },
+    {
+      "id": "M7-52",
+      "module": "操作日志",
+      "name": "操作日志页可分页查看且展示中文动作",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-53",
+      "module": "操作日志",
+      "name": "操作日志按动作筛选",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-54",
+      "module": "操作日志",
+      "name": "操作日志按用户名与日期筛选",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-55",
+      "module": "操作日志",
+      "name": "操作日志无删除入口(只追加)",
+      "passed": true,
+      "detail": "404",
+      "design_ref": "§5.7"
+    },
+    {
+      "id": "M7-56",
+      "module": "安全脱敏",
+      "name": "operation_log 不含密码/API Key/临时密码",
+      "passed": true,
+      "detail": "leaked=[]",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M7-57",
+      "module": "安全脱敏",
+      "name": "应用日志不含密码/API Key/临时密码",
+      "passed": true,
+      "detail": "leaked=[]",
+      "design_ref": "§7/§8.3"
+    },
+    {
+      "id": "M7-58",
+      "module": "日志",
+      "name": "应用日志不记录简历正文",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§5.7/§8.3"
+    },
+    {
+      "id": "M7-59",
+      "module": "日志",
+      "name": "应用日志包含访问摘要与任务状态迁移",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§8.3"
+    },
+    {
+      "id": "M8-00",
+      "module": "准备",
+      "name": "bob 成功创建一条分析用于越权测试",
+      "passed": true,
+      "detail": "21",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-01",
+      "module": "水平越权",
+      "name": "用户访问他人简历/版本/分析/导出/改写/重试/删除均返回 404",
+      "passed": true,
+      "detail": "异常响应: []",
+      "design_ref": "§5.1/§7"
+    },
+    {
+      "id": "M8-02",
+      "module": "水平越权",
+      "name": "状态 API 越权访问返回 404 JSON",
+      "passed": true,
+      "detail": "404 {\"error\":\"\\u8bb0\\u5f55\\u4e0d\\u5b58\\u5728\"}\n",
+      "design_ref": "§5.1/§7"
+    },
+    {
+      "id": "M8-03",
+      "module": "水平越权",
+      "name": "越权尝试未修改他人任何数据",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-04",
+      "module": "垂直越权",
+      "name": "普通用户访问后台 403 并写审计日志",
+      "passed": true,
+      "detail": "403",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-05",
+      "module": "垂直越权",
+      "name": "普通用户 POST 后台接口 403",
+      "passed": true,
+      "detail": "403",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-06",
+      "module": "CSRF",
+      "name": "缺少 CSRF Token 的写请求返回 403",
+      "passed": true,
+      "detail": "403",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-07",
+      "module": "CSRF",
+      "name": "错误 CSRF Token 的写请求返回 403",
+      "passed": true,
+      "detail": "403",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-08",
+      "module": "XSS",
+      "name": "详情页对用户输入标题/正文自动转义",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-09",
+      "module": "XSS",
+      "name": "列表页转义标题",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-10",
+      "module": "XSS",
+      "name": "模型输出中的 HTML/脚本被自动转义",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-10b",
+      "module": "XSS",
+      "name": "JSON 注入使用 tojson 安全转义（</script> 被编码）",
+      "passed": true,
+      "detail": "status=success has_escape=True",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-11",
+      "module": "SQL注入",
+      "name": "登录账号注入尝试失败无异常",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-12",
+      "module": "SQL注入",
+      "name": "历史筛选参数化与非法值回退安全",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-13",
+      "module": "上传安全",
+      "name": "上传文件名路径穿越被 basename 净化且以 UUID 落盘",
+      "passed": true,
+      "detail": "evil.txt",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-14",
+      "module": "安全响应头",
+      "name": "业务页面返回 nosniff/SAMEORIGIN/Referrer-Policy/CSP",
+      "passed": true,
+      "detail": "{'Server': 'Werkzeug/3.1.9 Python/3.14.6', 'Date': 'Sat, 19 Dec 2026 07:43:51 GMT', 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': '14000', 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'same-origin', 'Content-Security-Policy': \"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'\", 'Vary': 'Cookie', 'Set-Cookie': 'session=eyJfY3NyZl90b2tlbiI6IlRmUUhROXE0X1cwNEIzWWJwUk5vaEY3ZkNSOXBTYVlGelVobV9CYk50dlEiLCJ1aWQiOjJ9.ayY1tw.1D_eW_aiLAy7Q6FDjY4S4ycPywU; HttpOnly; Path=/; SameSite=Lax', 'Connection': 'close'}",
+      "design_ref": "§7"
+    },
+    {
+      "id": "M8-15",
+      "module": "重启恢复",
+      "name": "任务进入 processing 后终止服务进程",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§8.2"
+    },
+    {
+      "id": "M8-16",
+      "module": "启动",
+      "name": "服务在相同数据目录重启成功",
+      "passed": true,
+      "detail": "",
+      "design_ref": "§8.2"
+    },
+    {
+      "id": "M8-17",
+      "module": "重启恢复",
+      "name": "启动恢复将遗留 pending/processing 置 failed(服务重启，任务中断，请重试)",
+      "passed": true,
+      "detail": "200 {'can_retry': True, 'elapsed_seconds': 2, 'error_msg': '服务重启，任务中断，请重试', 'id': 24, 'redirect_url': None, 'status': 'failed'}",
+      "design_ref": "§5.3/§8.2"
+    },
+    {
+      "id": "M8-18",
+      "module": "启动幂等",
+      "name": "重复启动种子不重复写入、不覆盖已有数据",
+      "passed": true,
+      "detail": "{'admins': 1, 'builtin_jobs': 6, 'templates': 2, 'prompts': 4, 'configs': 13}",
+      "design_ref": "§8.2"
+    },
+    {
+      "id": "M8-19",
+      "module": "重启恢复",
+      "name": "恢复为 failed 的任务可手动重试并成功",
+      "passed": true,
+      "detail": "302 {'status': 'success', 'retry_count': 1, 'score': 82}",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "M8-20",
+      "module": "会话安全",
+      "name": "重启后同一主密钥下原会话仍有效",
+      "passed": true,
+      "detail": "200",
+      "design_ref": "§5.6/§5.2"
+    },
+    {
+      "id": "P9-01",
+      "module": "并发正确性",
+      "name": "8 线程并发编辑同一简历：版本号连续唯一无写锁失败",
+      "passed": true,
+      "detail": "statuses=[302, 302, 302, 302, 302, 302, 302, 302] nums=[1, 2, 3, 4, 5, 6, 7, 8, 9] ms=44.7",
+      "design_ref": "§5.4/ADR-06"
+    },
+    {
+      "id": "P9-SEED",
+      "module": "性能数据准备",
+      "name": "写入 60 份简历 + 800 条分析 + 300 条日志",
+      "passed": true,
+      "detail": "",
+      "design_ref": ""
+    },
+    {
+      "id": "P9-02",
+      "module": "性能",
+      "name": "大数据量列表/统计页面响应 P95 < 500ms",
+      "passed": true,
+      "detail": "{'/history': 41.4, '/history_filtered': 31.06, '/resumes_61': 14.17, '/admin/dashboard': 31.8, '/admin/contents_analyses': 28.79, '/admin/logs': 16.06, '/admin/users': 30.23}",
+      "design_ref": "ADR-02/§5.7"
+    },
+    {
+      "id": "P9-03",
+      "module": "性能",
+      "name": "Word 导出生成耗时 P95 < 1000ms",
+      "passed": true,
+      "detail": "{'n': 3, 'p50': 30.42, 'p95': 58.27, 'max': 58.27, 'avg': 37.78}",
+      "design_ref": "§5.5"
+    },
+    {
+      "id": "P9-04",
+      "module": "性能",
+      "name": "文件上传解析(txt/docx/pdf)平均耗时 < 500ms",
+      "passed": true,
+      "detail": "{'txt': {'avg': 25.44, 'max': 31.04}, 'docx': {'avg': 28.23, 'max': 36.08}, 'pdf': {'avg': 117.44, 'max': 261.87}}",
+      "design_ref": ""
+    },
+    {
+      "id": "P9-SETUP",
+      "module": "压测准备",
+      "name": "通过真实 HTTP 注册并创建 20 个用户及其简历",
+      "passed": true,
+      "detail": "ready=20/20 setup=0.7s",
+      "design_ref": "ADR-02"
+    },
+    {
+      "id": "P9-05",
+      "module": "性能",
+      "name": "20 并发用户浏览+提交分析：全部成功且无 5xx",
+      "passed": true,
+      "detail": "success=20/20 bad_http=0 errors=[]",
+      "design_ref": "ADR-02"
+    },
+    {
+      "id": "P9-06",
+      "module": "性能NFR-01",
+      "name": "20 并发提交分析 P95 响应 < 500ms（任务异步执行）",
+      "passed": true,
+      "detail": "{'p50': 114.95, 'p95': 235.92, 'max': 246.43}",
+      "design_ref": "§5.3"
+    },
+    {
+      "id": "P9-07",
+      "module": "性能",
+      "name": "状态轮询 API 在并发下 P95 < 200ms",
+      "passed": true,
+      "detail": "{'n': 138, 'p50': 19.47, 'p95': 57.28, 'max': 86.27}",
+      "design_ref": "ADR-08"
+    },
+    {
+      "id": "P9-08",
+      "module": "性能",
+      "name": "线程池并发度不超过配置的 3 个 worker",
+      "passed": true,
+      "detail": "max_concurrent=3",
+      "design_ref": "§3.1/ADR-02"
+    },
+    {
+      "id": "P9-09",
+      "module": "性能",
+      "name": "20 并发场景总耗时合理（任务池 3 worker × 0.4s 模型延迟）",
+      "passed": true,
+      "detail": "wall=3.14s for 20 tasks",
+      "design_ref": "ADR-02"
+    },
+    {
+      "id": "P9-10",
+      "module": "并发正确性",
+      "name": "20 并发下分析记录归属与目标岗位无串号",
+      "passed": true,
+      "detail": "[]",
+      "design_ref": "§7"
+    },
+    {
+      "id": "P9-11",
+      "module": "性能",
+      "name": "并发压测期间日志无 SQLite 锁错误/OperationalError",
+      "passed": true,
+      "detail": "matches=0",
+      "design_ref": "§6.3"
+    },
+    {
+      "id": "P9-12",
+      "module": "健壮性",
+      "name": "并发压测期间无未捕获异常(500)",
+      "passed": true,
+      "detail": "uncaught=0",
+      "design_ref": "§5.1"
+    },
+    {
+      "id": "P9-13",
+      "module": "安全脱敏",
+      "name": "全量压测后日志仍无任何敏感凭据",
+      "passed": true,
+      "detail": "[]",
+      "design_ref": "§7/§8.3"
+    }
+  ]
+}
